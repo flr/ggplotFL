@@ -309,13 +309,13 @@ setMethod("plotRunstest", signature(fit="FLQuants", obs="missing"),
   # PLOT
   p <- ggplot(dat) +
     geom_rect(data=s3dat, aes(xmin=lims[1] - 1, xmax=lims[2] + 1,
-      ymin=lcl, ymax=ucl, fill=pass), alpha=0.8) +
-    scale_fill_manual(values=c("TRUE"="#cbe368", "FALSE"="#ef8575")) +
+      ymin=lcl, ymax=ucl), alpha=0.8) +
+  #  scale_fill_manual(values=c("TRUE"="#cbe368", "FALSE"="#ef8575")) +
     geom_hline(yintercept=0, linetype=2) +
     geom_segment(aes(x=year, y=0, xend=year, yend=data), na.rm=TRUE) +
     geom_point(aes(x=year, y=data), size=1.5, na.rm=TRUE) +
     geom_point(aes(x=year, y=data, colour=outlier), size=1, na.rm=TRUE) +
-    scale_colour_manual(values=c("FALSE"="#ffffff", "TRUE"="#d50102")) +
+  #  scale_colour_manual(values=c("FALSE"="#ffffff", "TRUE"="#d50102")) +
     xlab("") + ylab("Residuals") +
     theme(legend.position="none")
 
