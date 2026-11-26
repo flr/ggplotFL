@@ -39,9 +39,8 @@
 #'  flpalette
 #'  scales::show_col(flpalette)
 
-flpalette <- c("#cc79a7", "#009e73", "#e69f00", "#56b4e9",
-  "#999999", "#f0e442", "#0072b2", "#d55e00")
-
+flpalette <- c("#999999", "#d55e00", "#0072b2", "#009e73",
+  "#cc79a7", "#e69f00", "#56b4e9")
 
 #' @rdname flpalette
 #' @examples

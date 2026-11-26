@@ -14,6 +14,7 @@
 \alias{plot,FLStock,missing-method}
 \alias{plot,FLStock,FLStock-method}
 \alias{plot,FLStock,FLPar-method}
+\alias{plot,FLStock,FLQuants-method}
 \alias{plot,FLStocks,missing-method}
 \alias{plot,FLStocks,FLPar-method}
 \alias{plot,FLStock,FLStocks-method}
@@ -36,7 +37,9 @@
   ...,
   probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
   na.rm = FALSE,
-  iter = NULL
+  worms = iter,
+  iter = NULL,
+  names = NULL
 )
 
 \S4method{plot}{FLQuants,missing}(
@@ -44,7 +47,8 @@
   probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
   na.rm = FALSE,
   worms = iter,
-  iter = NULL
+  iter = NULL,
+  single = FALSE
 )
 
 \S4method{plot}{FLQuants,FLPar}(x, y, ...)
@@ -70,7 +74,7 @@
   x,
   y,
   metrics = list(Rec = rec, SSB = ssb, Catch = catch, F = fbar),
-  probs = c(0.1, 0.33, 0.5, 0.66, 0.9),
+  probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
   na.rm = TRUE,
   iter = NULL,
   ...
@@ -78,24 +82,15 @@
 
 \S4method{plot}{FLStock,FLPar}(x, y, metrics = list(Rec = rec, SSB = ssb, Catch = catch, F = fbar), ...)
 
-\S4method{plot}{FLStocks,missing}(
-  x,
-  metrics = list(Rec = function(x) unitSums(rec(x)), SB = function(x) unitSums(ssb(x)), C
-    = function(x) unitSums(catch(x)), F = function(x) unitMeans(fbar(x))),
-  probs = c(0.1, 0.33, 0.5, 0.66, 0.9),
-  alpha = c(0.1, 0.4),
-  worm = iter,
-  iter = NULL,
-  ...
-)
+\S4method{plot}{FLStock,FLQuants}(x, y, metrics = list(Rec = rec, SSB = ssb, Catch = catch, F = fbar), ...)
 
 \S4method{plot}{FLStocks,missing}(
   x,
   metrics = list(Rec = function(x) unitSums(rec(x)), SB = function(x) unitSums(ssb(x)), C
     = function(x) unitSums(catch(x)), F = function(x) unitMeans(fbar(x))),
-  probs = c(0.1, 0.33, 0.5, 0.66, 0.9),
+  probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
   alpha = c(0.1, 0.4),
-  worm = iter,
+  worms = iter,
   iter = NULL,
   ...
 )
@@ -122,12 +117,12 @@
 
 \S4method{plot}{FLIndex,missing}(x)
 
-\S4method{plot}{FLIndices,missing}(x)
+\S4method{plot}{FLIndices,missing}(x, mean = TRUE)
 }
 \arguments{
 \item{x}{FLR object to plot}
 
-\item{probs}{Quantiles to calculate along the iter dimension. A vector of length 5, for the lower outer, lower inner, central, upper inner and upper outer quantiles. Defaults to the 66 and 80 percent quantiles, plus median line.}
+\item{probs}{Quantiles to calculate along the iter dimension. A vector of length 5, for the lower outer, lower inner, central, upper inner and upper outer quantiles. Defaults to c(0.05, 0.25, 0.50, 0.75, 0.95).}
 
 \item{na.rm}{Should NAs be deleted in quantile calculations?, defaults to TRUE.}
 
@@ -135,15 +130,28 @@
 
 \item{y}{FLR object to plot}
 
-\item{iter}{Individual iterations to show as worm plots over the quantiles.}
+\item{worms}{Individual iterations to show as worm plots over the quantiles.}
+
+\item{iter}{Individual iterations to show as worm plots over the quantiles, to be deprecated.}
+
+\item{names}{Currently unused by plot(FLPar); kept for compatibility.}
+
+\item{single}{Plot all FLQuants in one panel, used by plot(FLQuant, FLQuant).}
+
+\item{mean}{Whether to plot the mean line, used by plot(FLQuantPoint).}
+
+\item{median}{Whether to plot the median line, used by plot(FLQuantPoint).}
 
 \item{metrics}{function returning an FLQuants for each FLStock}
 
 \item{alpha}{alpha values for the quantile ribbons, defaults to 0.10 and 0.40.}
 
-\item{worm}{Individual iterations to show as worm plots over the quantiles.}
+\item{legend_label}{function to create the legend labels, called with
+`model` and `param`. If not a function, the names of `x` are used.}
 
-\item{legend_label}{function to create the legend labels}
+\item{facets}{logical. If `TRUE`, each model's curve is drawn only up to
+the maximum SSB observed for that stock-recruitment pair, instead of the
+maximum across all of them.}
 }
 \description{
 New basic plot methods for some FLR classes are defined in ggplotFL.
@@ -175,7 +183,7 @@ plot.
  flq <- rnorm(100, catch(ple4), 60000)
  plot(flq)
 
- # Specify quantiles, default is c(0.10, 0.33, 0.50, 0.66, 0.90)
+ # Specify quantiles, default is c(0.05, 0.25, 0.50, 0.75, 0.95)
  plot(flq, probs=c(0.05, 0.25, 0.50, 0.75, 0.95))
 
  # Adding extra elements to an FLQuant plot, with seasons
@@ -235,15 +243,6 @@ plot(par)
 data(ple4)
 rps <- FLPar(F=0.14, Catch=1.29e5, Rec=9.38e5, SSB=1.8e5)
 plot(ple4, rps)
-# plot for FLStocks
-data(ple4)
-pls <- FLStocks(runA=ple4, runB=qapply(ple4, function(x) x*1.10))
-plot(pls)
-# geom_flpar can be used draw refpts lines and labels
-plot(pls, metrics=list(SSB=ssb, F=fbar)) +
-  facet_grid(qname~stock, scales='free') +
-  geom_flpar(data=FLPars(SSB=FLPar(Blim=300000, Bpa=230000),
-  F=FLPar(FMSY=0.21)), x=c(1960), stock='runA', fill=alpha('white', 0.4))
 # plot for FLStocks
 data(ple4)
 pls <- FLStocks(runA=ple4, runB=qapply(ple4, function(x) x*1.10))

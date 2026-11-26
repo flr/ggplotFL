@@ -365,6 +365,28 @@ setMethod("plotRunstest", signature(fit="FLQuant", obs="FLQuant"),
 
 setGeneric('plotLengths', function(x, ...) standardGeneric('plotLengths')) 
 
+#' Plot length distributions by year and season
+#'
+#' Draws the length-frequency distribution of an `FLQuant` whose first
+#' dimension is `len`, such as the output of `lenSamples()`. One panel is
+#' drawn per year (and season, if there is more than one), with the minimum
+#' and maximum observed lengths marked. Panels are grouped into blocks of
+#' `block` years.
+#'
+#' @name plotLengths
+#' @aliases plotLengths,FLQuant-method
+#' @rdname plotLengths
+#' @param x An `FLQuant` with dimension `len`, containing counts or numbers
+#'   at length. The units are used as the length axis label.
+#' @param direction Orientation of the plot. `"horizontal"` (default) flips
+#'   the coordinates so lengths run along the vertical axis, with panels
+#'   stacked by year. `"vertical"` keeps lengths on the horizontal axis, with
+#'   panels arranged in a year-by-block grid.
+#' @param block Size of the year blocks used to group panels. `"lustrum"`
+#'   (default) groups by 5 years, `"decade"` by 10 years.
+#' @param palette Colour palette. Currently unused by the plot body, as the
+#'   mean and median layers are commented out.
+#' @return A `ggplot` object.
 #' @examples
 #' data(ple4)
 #' iak <- invALK(FLPar(linf=42, k=2.1, t0=0.1), age=1:10)
@@ -574,6 +596,31 @@ plotKobe <- function(x, refpts, X=SB/SB[MSY]~ssb/SBMSY, Y=F/F[MSY]~fbar/FMSY) {
 # }}}
 
 # phasePlot {{{
+
+#' Kobe-style phase plot background
+#'
+#' Builds a ggplot with the Kobe phase plot background: green, yellow, orange
+#' and red quadrants split at 1 on both axes, with a central grid. It is a
+#' building block for other plots: pass the data and aesthetics to it, then
+#' add points or lines, as `plotKobe()` does.
+#'
+#' @param ... Arguments passed to [ggplot2::ggplot()], normally a data.frame
+#'   with the x and y values, and an [ggplot2::aes()] mapping.
+#'
+#' @return A ggplot object with four background rectangles, a horizontal and a
+#'   vertical line at 1, and no grid.
+#'
+#' @seealso [plotKobe()]
+#' @examples
+#' # INPUT: a data.frame with X and Y columns, as used by plotKobe()
+#' meddat <- data.frame(X=c(0.5, 1.2), Y=c(0.8, 1.5))
+#' meddat
+#'
+#' # OUTPUT: a ggplot with the background layers, the data is kept
+#' p <- phasePlot(meddat, aes(x=X, y=Y))
+#' class(p)
+#' length(p$layers)
+#' p$data
 
 phasePlot <- function(...) {
 

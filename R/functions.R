@@ -258,16 +258,6 @@ pubpng <- function(file, plot, width=1600, height=1400, res=200) {
 }
 # }}}
 
-# total (metrics) {{{
-
-total <- list(
-  R = function(x) areaSums(unitSums(rec(x))),
-  SB = function(x) areaSums(unitSums(ssb(x))),
-  C = function(x) areaSums(unitSums(catch(x))),
-  F = function(x) areaMeans(unitMeans(fbar(x))))
-
-# }}}
-
 # .formula functions {{{
 
 .splitformula <- function(f) {
@@ -300,5 +290,45 @@ total <- list(
   names(res) <- nam
 
   return(res)
+}
+# }}}
+
+# left_strips {{{
+
+#' Move facet strips to the left of a facet_grid plot
+#'
+#' Takes a ggplot built with `facet_grid()` (for example from `plot()` on an
+#' FLR object) and redraws its row facets with the strips on the left,
+#' outside the axis. The scales setting and labeller are copied from the
+#' original plot.
+#'
+#' @param p A ggplot object using `facet_grid()`.
+#'
+#' @return A ggplot object with the strips moved to the left.
+#'
+#' @examples
+#' data(ple4)
+#' left_strips(plot(ple4))
+
+left_strips <- function(p) {
+
+  f <- p$facet
+  
+  # CHECK facet_grid used
+  if (!inherits(f, "FacetGrid")) stop("setaxis() needs a facet_grid plot")
+
+  # EXTRACT scales argument
+  sc <- if (isTRUE(f$params$free$x) && isTRUE(f$params$free$y)) "free"
+    else if (isTRUE(f$params$free$y)) "free_y"
+    else if (isTRUE(f$params$free$x)) "free_x"
+    else "fixed"
+
+  # MODIFY facet_grid asnd theme to move strips to left
+  p + facet_grid(rows=f$params$rows, scales=sc, switch="y",
+      labeller=f$params$labeller) +
+    theme(strip.placement="outside",
+          strip.background=element_blank(),
+          strip.text.y.left=element_text(angle=90, hjust=0.5),
+          strip.text.y=element_text(angle=0, hjust=1))
 }
 # }}}
