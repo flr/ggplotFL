@@ -60,6 +60,7 @@ export(
   "human_numbers",
   "integer_breaks",
   "label_flqs",
+  "left_strips",
   "modlabel",
   "phasePlot",
   "plotKobe",
@@ -70,7 +71,6 @@ export(
   "pubpng",
   "scale_colour_flr",
   "scale_fill_flr",
-  "stat_flquantiles",
-  "total")
+  "stat_flquantiles")
 
 S3method("-", gg)

@@ -4,7 +4,8 @@
 # Copyright 2012-2018 FLR Team. Distributed under the GPL 2
 # Maintainer: Iago Mosqueira (EC JRC) <iago.mosqueira@ec.europa.eu
 
-globalVariables("density")
+globalVariables(c("density", "level", "linetype", "Rec", "RecHat",
+  "res1", "res2", "Residuals", "SSB", "yintercept"))
 
 # plot(FLQuant) {{{
 
@@ -31,11 +32,15 @@ globalVariables("density")
 #' @param x FLR object to plot
 #' @param y FLR object to plot
 #' @param na.rm Should NAs be deleted in quantile calculations?, defaults to TRUE.
-#' @param probs Quantiles to be plotted if object has iters, defaults to c(0.10, 0.33, 0.50, 0.66, 0.90).
+#' @param probs Quantiles to be plotted if object has iters, defaults to c(0.05, 0.25, 0.50, 0.75, 0.95).
 #' @param ... Other arguments to be passed to the corresponding ggplot call.
 #' @param metrics FlQuants computed from complex objects (e.g. FLStock)
-#' @param iter Individual iterations to show as worm plots over the quantiles.
-#' @param worm Individual iterations to show as worm plots over the quantiles.
+#' @param iter Individual iterations to show as worm plots over the quantiles, to be deprecated.
+#' @param worms Individual iterations to show as worm plots over the quantiles.
+#' @param single Plot all FLQuants in one panel, used by plot(FLQuant, FLQuant).
+#' @param mean Whether to plot the mean line, used by plot(FLQuantPoint).
+#' @param median Whether to plot the median line, used by plot(FLQuantPoint).
+#' @param names Currently unused by plot(FLPar); kept for compatibility.
 #'
 #' @aliases plot,FLQuant,missing-method
 #' @seealso \code{\link{ISOdate}} \code{\link{ggplot}} 
@@ -51,7 +56,7 @@ globalVariables("density")
 #'  flq <- rnorm(100, catch(ple4), 60000)
 #'  plot(flq)
 #'
-#'  # Specify quantiles, default is c(0.10, 0.33, 0.50, 0.66, 0.90)
+#'  # Specify quantiles, default is c(0.05, 0.25, 0.50, 0.75, 0.95)
 #'  plot(flq, probs=c(0.05, 0.25, 0.50, 0.75, 0.95))
 #'
 #'  # Adding extra elements to an FLQuant plot, with seasons
@@ -109,25 +114,17 @@ setMethod("plot", signature(x="FLQuant", y="missing"),
 #'   theme(legend.position="bottom")
 
 setMethod("plot", signature(x="FLQuant", y="FLQuant"),
-  function(x, y, ..., probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE, worms=iter, 
-    iter=NULL, names=NULL) {
+  function(x, y, ..., probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE, 
+    worms=iter, iter=NULL, names=NULL) {
 
     # ASSEMBLE FLQuants
     fqs <- FLQuants(c(list(x=x, y=y), list(...)))
-
-    # SET proba, HACK
-    its <- max(unlist(lapply(fqs, function(i) dim(i)[6])))
-    if(its == 1) probs <- 0.50
 
     # RENAME
     if(!is.null(names))
       names(fqs) <- names
 
-    # PLOT in a single panel
-    ggplot(fqs, aes(x=date, y=data, fill=qname, colour=qname)) +
-      geom_flquantiles(alpha=0.3, probs=probs, na.rm=na.rm) +
-      theme(legend.position="bottom", legend.title=element_blank()) +
-      xlab("") + ylab("")
+    plot(fqs, probs=probs, na.rm=na.rm, single=TRUE)
   }
 )
 # }}}
@@ -144,7 +141,19 @@ setMethod("plot", signature(x="FLQuant", y="FLQuant"),
 
 setMethod("plot", signature(x="FLQuants", y="missing"),
 	function(x, probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE, worms=iter,
-    iter=NULL) {
+    iter=NULL, single=FALSE) {
+
+    # SINGLE panel, all FLQuants overlaid
+    if(single) {
+      its <- max(unlist(lapply(x, function(i) dim(i)[6])))
+      if(its == 1) probs <- 0.50
+      p <- ggplot(x, aes(x=date, y=data, fill=qname, colour=qname)) +
+        geom_flquantiles(alpha=0.3, probs=probs, na.rm=na.rm) +
+        theme(legend.position="bottom", legend.title=element_blank()) +
+        xlab("") + ylab("") +
+        scale_y_continuous(labels=scales::label_comma())
+      return(p)
+    }
 
     # SWITCH off ribbons
     if(is.null(probs)) {
@@ -183,7 +192,8 @@ setMethod("plot", signature(x="FLQuants", y="missing"),
       if(isTRUE(worms)) {
         p <- if(mds[3] == 1) {
           ggplot(x, aes(x=!!xvar, y=data, fill=flpalette_colours(1))) +
-            geom_line(aes(group=iter), alpha=0.2, linewidth=1, colour="#adadad") +
+            geom_line(aes(group=iter), alpha=0.2, linewidth=1, 
+              colour="#adadad") +
             geom_flquantiles(alpha=0.5,
               probs=probs[seq(idx - 1, idx + 1)], na.rm=na.rm)
       # by unit if available
@@ -261,7 +271,8 @@ setMethod("plot", signature(x="FLQuants", y="missing"),
 		}
 
     # ASSEMBLE plot 
-    p <- p + xlab("") + ylab("") + theme(legend.position="none")
+    p <- p + xlab("") + ylab("") + theme(legend.position="none") +
+      scale_y_continuous(labels=scales::label_comma())
 
     return(p)
   })
@@ -405,7 +416,8 @@ setMethod("plot", signature(x="FLQuantPoint", y="missing"),
 		}
 
     # ASSEMBLE plot 
-    p <- p + xlab("") + ylab("")
+    p <- p + xlab("") + ylab("") +
+      scale_y_continuous(labels=scales::label_comma())
 
     return(p)
   }
@@ -496,6 +508,7 @@ setMethod("plot", signature(x="FLPar", y="missing"),
     theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) +
     theme(axis.text.x = element_text(angle = 90)) +
     scale_x_continuous(n.breaks = 7) +
+    scale_y_continuous(labels=scales::label_comma()) +
     guides(fill="none")
 
   }
@@ -552,7 +565,7 @@ setMethod("plot", signature(x="FLStock", y="missing"),
 #      }
 #    }
 
-    p <- plot(metrics, na.rm=na.rm, ...) + ylim(c(0, NA))
+    p <- plot(metrics, na.rm=na.rm, ...) + expand_limits(y=0)
   
     # ADD legend if 2 sexes  
     if("SSB" %in% names(metrics))
@@ -576,7 +589,7 @@ setMethod("plot", signature(x="FLStock", y="missing"),
 
 setMethod("plot", signature(x="FLStock", y="FLStock"),
 	function(x, y, metrics=list(Rec=rec, SSB=ssb, Catch=catch, F=fbar),
-    probs=c(0.10, 0.33, 0.50, 0.66, 0.90), na.rm=TRUE, iter=NULL, ...) {
+    probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=TRUE, iter=NULL, ...) {
 
     args <- list(...)
 
@@ -635,96 +648,7 @@ setMethod("plot", signature(x="FLStock", y="FLQuants"),
 #' @aliases plot,FLStocks,missing-method
 #' @rdname plot
 #' @param metrics function returning an FLQuants for each FLStock
-#' @param probs Quantiles to calculate along the iter dimension. A vector of length 5, for the lower outer, lower inner, central, upper inner and upper outer quantiles. Defaults to the 66 and 80 percent quantiles, plus median line.
-#' @param alpha alpha values for the quantile ribbons, defaults to 0.10 and 0.40.
-#' @examples
-#' # plot for FLStocks
-#' data(ple4)
-#' pls <- FLStocks(runA=ple4, runB=qapply(ple4, function(x) x*1.10))
-#' plot(pls)
-#' # geom_flpar can be used draw refpts lines and labels
-#' plot(pls, metrics=list(SSB=ssb, F=fbar)) +
-#'   facet_grid(qname~stock, scales='free') +
-#'   geom_flpar(data=FLPars(SSB=FLPar(Blim=300000, Bpa=230000),
-#'   F=FLPar(FMSY=0.21)), x=c(1960), stock='runA', fill=alpha('white', 0.4))
-  
-setMethod("plot", signature(x="FLStocks", y="missing"),
-	function(x, metrics=list(Rec=rec, SSB=ssb, Catch=catch, F=fbar),
-    probs=c(0.10, 0.33, 0.50, 0.66, 0.90), alpha=c(0.10, 0.40), worm=iter,
-    iter=NULL, ...) {
-	
-		# CHECK names not repeated
-		dup <- duplicated(names(x))
-		if(any(dup)) {
-			names(x)[dup] <- paste(names(x)[dup], LETTERS[seq(sum(dup))], sep='_')
-			# warning('Duplicated names in object, changed to differentiate')
-		}
-		
-		# EXTRACT slots by stock
-		fqs <- lapply(x, "metrics", metrics)
-
-    # HACK for F units
-    if("F" %in% names(fqs[[1]]))
-      fqs <- lapply(fqs, function(fq) {
-        units(fq$F) <- paste0(range(x[[1]],
-          c("minfbar", "maxfbar")), collapse="-")
-        return(fq)
-    })
-
-    # GET labels
-    labeller <- label_flqs(fqs[[1]])
-
-    # ASSEMBLE data
-    data <- lapply(fqs, as.data.frame, date=TRUE, drop=FALSE)
-
-    # SET stock names
-		stk <- rep.int(names(fqs), unlist(lapply(data, nrow)))
-		
-    # RBIND dfs
-		data <- do.call(rbind, data)
-		rownames(data) <- NULL
-
-    # USE year or date for x axis
-    xvar <- sym(ifelse(length(unique(data$season)) == 1, "year", "date"))
-		
-    # ADD stock names
-		data <- transform(data, stock=factor(stk, levels=names(x)))
-    
-    # PLOT using geom_flquantiles
-    p <- ggplot(data, aes(x=!!xvar, y=data, fill=stock, colour=stock)) + 
-      facet_grid(qname~., labeller=labeller, scales="free_y") +
-      # outer quantile
-      geom_flquantiles(probs=probs[c(1, 5)], alpha=alpha[1],
-        colour="white") +
-      # inner quantile
-      geom_flquantiles(probs=probs[c(2, 4)], alpha=alpha[2],
-        colour="white") +
-      # median
-      geom_flquantiles(probs=probs[3], alpha=1) +
-      xlab("") + ylab("") +
-			# SET limits to include 0
-			expand_limits(y=0) +
-      # SET legend with no title
-      theme(legend.title = element_blank()) +
-      # and only with lines and no title
-      guides(fill = "none")
-	
-    # PLOT iter worms
-    if(is.numeric(worm)) {
-      idata <- p$data[p$data$iter %in% worm,]
-      p <- p + geom_line(data=idata, aes(x=!!xvar, y=data, colour=iter))
-    }
-
-		return(p)
-	}
-) # }}}
-
-# plot(FLStocks) {{{
-
-#' @aliases plot,FLStocks,missing-method
-#' @rdname plot
-#' @param metrics function returning an FLQuants for each FLStock
-#' @param probs Quantiles to calculate along the iter dimension. A vector of length 5, for the lower outer, lower inner, central, upper inner and upper outer quantiles. Defaults to the 66 and 80 percent quantiles, plus median line.
+#' @param probs Quantiles to calculate along the iter dimension. A vector of length 5, for the lower outer, lower inner, central, upper inner and upper outer quantiles. Defaults to c(0.05, 0.25, 0.50, 0.75, 0.95).
 #' @param alpha alpha values for the quantile ribbons, defaults to 0.10 and 0.40.
 #' @examples
 #' # plot for FLStocks
@@ -741,13 +665,13 @@ setMethod("plot", signature(x="FLStocks", y="missing"),
 	function(x, metrics=list(Rec=function(x) unitSums(rec(x)),
     SB=function(x) unitSums(ssb(x)), C=function(x) unitSums(catch(x)), 
     F=function(x) unitMeans(fbar(x))),
-    probs=c(0.10, 0.33, 0.50, 0.66, 0.90), alpha=c(0.10, 0.40), worm=iter,
+    probs=c(0.05, 0.25, 0.50, 0.75, 0.95), alpha=c(0.10, 0.40), worms=iter,
     iter=NULL, ...) {
 	
 		# EXTRACT slots by stock
 		fqs <- lapply(x, "metrics", metrics=metrics)
 
-    p <- plotListFLQuants(fqs, probs=probs, alpha=alpha, worm=worm, iter=iter)
+    p <- plotListFLQuants(fqs, probs=probs, alpha=alpha, worms=worms, iter=iter)
 
 		return(p)
 	}
@@ -774,49 +698,11 @@ setMethod("plot", signature(x="FLStocks", y="FLPar"),
 		# extract slots by stock
 		fqs <- lapply(x, metrics, y)
 
-		# get median & 85% quantiles if iters
+		# quantiles 10/50/90 if iters, median only otherwise
 		its <- unlist(lapply(x, function(x) dims(x)$iter))
-		if(any(its > 1))
-		{
-			# quantiles
-			fqs <- lapply(fqs, function(y) as.data.frame(lapply(y, quantile,
-				c(0.10, 0.50, 0.90), na.rm=TRUE)))
-		} else {
-			fqs <- lapply(fqs, as.data.frame)
-			fqs <- lapply(fqs, function(x) {x$iter <- "50%"; return(x)})
-		}
+		probs <- if(any(its > 1)) c(0.10, 0.50, 0.90) else 0.50
 
-		# stock names
-		stk <- rep.int(names(fqs), unlist(lapply(fqs, nrow)))
-		# rbind dfs
-		fqs <- do.call(rbind, fqs)
-		rownames(fqs) <- NULL
-		# add stock names
-		fqs <- transform(fqs, stock=stk)
-
-    # compute quantiles
-    df <- reshape(fqs, timevar="iter", direction="wide",
-      idvar=c(names(fqs)[1:5], "qname", "stock", "date"))
-      
-    names(df) <- gsub("data.", "", names(df))
-
-		# plot data vs. date + facet on qname +
-		p <- ggplot(data=na.omit(df), aes(x=date, y=`50%`, group=stock)) +
-			facet_grid(qname~., scales="free") +
-			# line + xlab + ylab +
-			geom_line(aes(colour=stock), na.rm=na.rm) + xlab("") + ylab("") +
-			# limits to include 0 +  no legend
-			expand_limits(y=0) + theme(legend.title = element_blank())
-		
-    # object w/ iters?
-		if(any(unlist(lapply(x, function(y) dims(y)$iter)) > 1)) {
-				p <- p +
-			# 75% quantile ribbon in red, alpha=0.25
-			geom_ribbon(aes(x=date, ymin=`10%`, ymax=`90%`, group=stock,
-				colour=stock, fill=stock), alpha = .20, linetype = 0, na.rm=na.rm)
-			# 90% quantile ribbon in red, aplha=0.10
-		}
-		return(p)
+		plotListFLQuants(fqs, probs=probs, alpha=c(0.10, 0.20), na.rm=na.rm)
 	}
 ) # }}}
 
@@ -856,10 +742,12 @@ setMethod('plot', signature(x='FLSR', y='missing'),
 	uns <- ifelse(uns$ssb == 'NA', 'SSB', as.expression(paste0('SSB (', sub('*',
 		'%*%', uns$ssb, fixed=TRUE), ')')))
 
-	# SSB vs. REC
+	# p1: SSB vs. REC
 	p1 <- ggplot(data=na.omit(dat), aes(x=SSB, y=Rec)) + geom_point() +
 		geom_smooth(formula= y ~ x, method='loess', span=3) + xlab(uns) + ylab(unr) +
-		expand_limits(y=0) + expand_limits(x=0)
+		expand_limits(y=0) + expand_limits(x=0) +
+    scale_x_continuous(labels=scales::label_comma()) +
+    scale_y_continuous(labels=scales::label_comma())
 
 	# model fit line
 	form <- as.list(model(x))[[3]]
@@ -910,8 +798,11 @@ setMethod('plot', signature(x='FLSR', y='missing'),
 #' @aliases plot,FLSRs,missing-method
 #' @docType methods
 #' @rdname plot
-#' @param legend_label function to create the legend labels
-#' @param facets
+#' @param legend_label function to create the legend labels, called with
+#'   `model` and `param`. If not a function, the names of `x` are used.
+#' @param facets logical. If `TRUE`, each model's curve is drawn only up to
+#'   the maximum SSB observed for that stock-recruitment pair, instead of the
+#'   maximum across all of them.
 #' @examples
 #'  # plot for FLSRs
 #'  data(nsher)
@@ -971,7 +862,8 @@ setMethod("plot", signature(x="FLSRs"),
       scale_color_discrete(name="", breaks=names(x),
         labels=do.call(legend_label, list(model=mods, param=pars))) +
       theme(legend.position="bottom") +
-      guides(color=guide_legend(nrow=length(mods), byrow=TRUE))
+      guides(color=guide_legend(nrow=length(mods), byrow=TRUE)) +
+      scale_y_continuous(labels=scales::label_comma())
  
     return(p)
   }
@@ -988,7 +880,7 @@ setMethod("plot", signature(x="FLBiol", y="missing"),
 
     flqs <- metrics(x, metrics)
 
-    p <- plot(flqs) + ylim(c(0,NA))
+    p <- plot(flqs) + expand_limits(y=0)
 
     # TODO ADD SRR
     
@@ -1007,30 +899,8 @@ setMethod("plot", signature(x="FLBiols", y="missing"),
   function(x, metrics=list(Rec=function(x) n(x)[1,], B=tsb), ...) {
 
     fqs <- lapply(x, function(x) metrics(x, metrics))
-    
-    # GET labels
-    labeller <- label_flqs(fqs[[1]])
 
-    dfs <- lapply(fqs, as.data.frame, date=TRUE, units=TRUE)
-
-    data <- do.call("rbind", c(mapply(`[<-`, dfs, "biol", value=names(fqs),
-      SIMPLIFY=FALSE), list(make.row.names = FALSE)))
-    
-    # USE year or date for x axis
-    xvar <- sym(ifelse(length(unique(data$season)) == 1, "year", "date"))
-    
-    # PLOT using geom_flquantiles
-    p <- ggplot(data, aes(x=!!xvar, y=data, fill=.data$biol, colour=.data$biol)) + 
-      facet_grid(qname~., labeller=labeller, scales="free_y") +
-      geom_flquantiles() + xlab("") + ylab("") +
-			# SET limits to include 0
-			expand_limits(y=0) +
-      # SET legend with no title
-      theme(legend.title = element_blank()) +
-      # and only with lines and no title
-      guides(fill = "none")
-		
-		return(p)
+  plotListFLQuants(fqs)
   }
 ) # }}}
 
@@ -1070,10 +940,7 @@ setMethod("plot", signature(x="FLIndex", y="missing"),
     else
       ylab <- "Abundance"
 
-    ggplot(index(x), aes(x=date, y=data)) +
-      geom_line() +
-      facet_wrap(~age, scales="free_y") +
-      xlab("") + ylab(ylab)
+    plot(FLQuants(Abundance=index(x))) + ylab(ylab)
 
   }
 ) # }}}
@@ -1113,7 +980,7 @@ setMethod("plot", signature(x="FLIndices", y="missing"),
     p <- ggplot(fqs, aes_(x=xvar, y=quote(data), group=quote(qname),
       colour=quote(qname), fill=flpalette_colours(quote(qname)))) +
       geom_flquantiles(alpha=0.3) +
-      ylab(ylab) + xlab("") +
+      ylab(ylab) + xlab("") + scale_y_continuous(labels=scales::label_comma()) +
       theme(legend.title=element_blank())
     
     if(all(unlist(lapply(x, is, "FLIndexBiomass")))) {
@@ -1125,8 +992,48 @@ setMethod("plot", signature(x="FLIndices", y="missing"),
 ) # }}}
 
 # plotListFLQuants {{{
-plotListFLQuants <- function(x, probs=c(0.10, 0.33, 0.50, 0.66, 0.90),
-  alpha=c(0.10, 0.40), worm=iter, iter=NULL, fages=NULL) {
+
+#' Plot quantiles of FLQuants for a list of stocks
+#'
+#' Builds a ggplot of the quantiles of several time series, one facet per
+#' `qname`, with one colour per stock. It is the engine behind
+#' `plot(FLStocks)`, and can be used to build other plots from a list of
+#' metrics.
+#'
+#' @param x A named list, one element per stock. Each element is an
+#'   [FLQuants()] object with the same names, as returned by `metrics()`.
+#' @param probs Quantiles to plot. Must have length 1, 3 or 5, defaults to
+#'   `c(0.05, 0.25, 0.50, 0.75, 0.95)`.
+#' @param alpha Transparency of the outer and inner ribbons, defaults to
+#'   `c(0.10, 0.40)`.
+#' @param worms Iterations to draw as lines over the quantiles. Defaults to
+#'   `iter`, which is `NULL` unless set.
+#' @param iter Iterations to draw as worms, when `worms` is numeric.
+#' @param fages Ages used to set the units of the F metric, used when
+#'   `"F"` is present. Defaults to `NULL`.
+#' @param na.rm Whether NAs are removed before computing quantiles.
+#'
+#' @return A ggplot object.
+#'
+#' @seealso [plot()], [phasePlot()]
+#' @examples
+#' # INPUT: a named list of FLQuants, one per stock
+#' data(ple4)
+#' fqs <- list(ple4=metrics(ple4, list(SSB=ssb, F=fbar)),
+#'   ple4b=metrics(ple4, list(SSB=ssb, F=fbar)))
+#' names(fqs)
+#' class(fqs[[1]])
+#' names(fqs[[1]])
+#'
+#' # OUTPUT: a ggplot with the stacked data, one facet per qname
+#' p <- plotListFLQuants(fqs, probs=c(0.25, 0.50, 0.75))
+#' class(p)
+#' levels(p$data$qname)
+#' names(p$facet$params$rows)
+#' head(p$data, 3)
+
+plotListFLQuants <- function(x, probs=c(0.05, 0.25, 0.50, 0.75, 0.95),
+  alpha=c(0.10, 0.40), worms=iter, iter=NULL, fages=NULL, na.rm=FALSE) {
 	
 	# CHECK names not repeated or missing
 	dup <- duplicated(names(x))
@@ -1135,7 +1042,7 @@ plotListFLQuants <- function(x, probs=c(0.10, 0.33, 0.50, 0.66, 0.90),
 	}
 		
   # HACK for F units
-  if("F" %in% names(x[[1]]))
+  if("F" %in% names(x[[1]]) && !is.null(fages))
     x <- lapply(x, function(i) {
       units(i$F) <- paste0(fages, collapse="-")
       return(i)
@@ -1174,25 +1081,25 @@ plotListFLQuants <- function(x, probs=c(0.10, 0.33, 0.50, 0.66, 0.90),
   if(length(probs) == 5) {
     # outer quantile
     p <- p + geom_flquantiles(probs=probs[c(1, 5)], alpha=alpha[1],
-      colour="white") +
+      colour="white", na.rm=na.rm) +
       # inner quantile
       geom_flquantiles(probs=probs[c(2, 4)], alpha=alpha[2],
-      colour="white") +
+      colour="white", na.rm=na.rm) +
       # median
-      geom_flquantiles(probs=probs[3], alpha=1)
+      geom_flquantiles(probs=probs[3], alpha=1, na.rm=na.rm)
   } else if (length(probs) == 3) {
     p <- p + geom_flquantiles(probs=probs[c(1, 3)], alpha=alpha[2],
-      colour="white") +
-      geom_flquantiles(probs=probs[2], alpha=1)
+      colour="white", na.rm=na.rm) +
+      geom_flquantiles(probs=probs[2], alpha=1, na.rm=na.rm)
   } else if (length(probs) == 1) {
-    p <- p + geom_flquantiles(probs=probs, alpha=1)
+    p <- p + geom_flquantiles(probs=probs, alpha=1, na.rm=na.rm)
   } else {
     stop("probs can only be of length 1, 3 or 5")
   }
 	
   # PLOT iter worms
-  if(is.numeric(worm)) {
-    idata <- p$data[p$data$iter %in% worm,]
+  if(is.numeric(worms)) {
+    idata <- p$data[p$data$iter %in% worms,]
     p <- p + geom_line(data=idata, aes(x=!!xvar, y=data, colour=iter))
   }
 

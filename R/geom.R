@@ -36,6 +36,7 @@
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_line
 #' @inheritParams ggplot2::geom_ribbon
+#' @param stat The statistical transformation to use on the data for this layer, as a string. Default is `stat_flquantiles`.
 #' @param probs Quantiles to compute and draw, defaults to c(0.10, 0.90).
 #' @param alpha Transparency for quantile ribbon.
 #' @examples
@@ -57,7 +58,7 @@
 #'   geom_flquantiles(probs=c(0.10, 0.50, 0.90), fill="red", alpha=c(0.30)) +
 #'   facet_grid(qname~.)
 
-geom_flquantiles <- function(mapping = NULL, data = NULL, stat = "FLQuantiles",
+geom_flquantiles <- function(mapping = NULL, data = NULL, stat = statFLQuantiles(),
   position = "identity", show.legend = NA, inherit.aes = TRUE, na.rm = FALSE,
   probs=c(0.10, 0.50, 0.90), alpha=0.5, ...) {
 
@@ -106,7 +107,7 @@ geom_flquantiles <- function(mapping = NULL, data = NULL, stat = "FLQuantiles",
 
 # stat_flquantiles {{{
 
-StatFLQuantiles <- ggproto("StatFLQuantiles", Stat, 
+statFLQuantiles <- function() ggproto("StatFLQuantiles", Stat, 
   required_aes = c("x", "y"),
   
   compute_group = function(data, scales, probs=c(0.10, 0.50, 0.90), na.rm=TRUE) {
@@ -179,7 +180,7 @@ stat_flquantiles <- function(mapping = NULL, data = NULL, geom = "line",
   inherit.aes = TRUE, ...) {
 
   layer(
-    stat = StatFLQuantiles, data = data, mapping = mapping, geom = geom, 
+    stat = statFLQuantiles(), data = data, mapping = mapping, geom = geom, 
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
     params = list(na.rm = TRUE, ...)
   )

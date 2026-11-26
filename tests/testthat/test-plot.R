@@ -6,6 +6,8 @@
 #
 # Distributed under the terms of the European Union Public Licence (EUPL) V.1.1.
 
+data(ple4sex)
+
 # -- FLQuant {{{
 test_that("plot(FLQuant) works as expected", {
 
@@ -42,7 +44,48 @@ test_that("plot(FLQuant) works as expected", {
 
 }) # }}}
 
-# -- FLQuants
+# -- FLQuants {{{
+test_that("plot(FLQuants) works, with and without single", {
+
+  flqs <- FLQuants(catch=catch(ple4), ssb=ssb(ple4))
+  expect_s3_class(plot(flqs), "ggplot")
+  expect_s3_class(plot(flqs, single=TRUE), "ggplot")
+
+}) # }}}
+
+# -- FLQuantPoint {{{
+test_that("plot(FLQuantPoint) works, with mean and median switches", {
+
+  fqp <- FLQuantPoint(rlnorm(300, log(catch(ple4)), 0.20))
+  expect_s3_class(plot(fqp), "ggplot")
+  expect_s3_class(plot(fqp, mean=FALSE, median=FALSE), "ggplot")
+  expect_s3_class(plot(fqp, divide(rlnorm(3, log(catch(ple4)), 0.20))),
+    "ggplot")
+
+}) # }}}
+
+# -- FLPar {{{
+test_that("plot(FLPar) works", {
+
+  par <- FLPar(alpha=rnorm(200, 0.6, 0.2), beta=rlnorm(200, 0.8, 0.3))
+  expect_s3_class(plot(par), "ggplot")
+
+}) # }}}
+
+# -- FLSRs {{{
+test_that("plot(FLSRs) works, with and without facets", {
+
+  data(nsher)
+  srs <- FLSRs(sapply(c('segreg', 'bevholt'), function(x) {
+    y <- nsher
+    model(y) <- x
+    invisible(capture.output(r <- suppressWarnings(fmle(y))))
+    return(r)
+  }))
+  expect_s3_class(plot(srs), "ggplot")
+  expect_s3_class(plot(srs, facets=TRUE), "ggplot")
+
+}) # }}}
 
 # -- FLStock {{{
 test_that("plot(FLStock) works as expected", {
