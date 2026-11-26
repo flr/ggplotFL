@@ -36,6 +36,7 @@
 #' @inheritParams ggplot2::layer
 #' @inheritParams ggplot2::geom_line
 #' @inheritParams ggplot2::geom_ribbon
+#' @param stat The statistical transformation to use on the data for this layer, as a string. Default is `stat_flquantiles`.
 #' @param probs Quantiles to compute and draw, defaults to c(0.10, 0.90).
 #' @param alpha Transparency for quantile ribbon.
 #' @examples
