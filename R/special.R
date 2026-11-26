@@ -7,7 +7,7 @@
 # Distributed under the terms of the European Union Public Licence (EUPL) V.1.1.
 
 globalVariables(c("final", "y", "pred", "text", "pass", "p.value", "qname",
-  "age", "lcl", "ucl", "outlier", "prop", "timestep", "len", "."))
+  "label", "age", "lcl", "ucl", "outlier", "prop", "timestep", "len", "."))
 
 # cohcorrplot {{{
 
@@ -505,6 +505,30 @@ ggplot(x, aes(x=factor(year), y=factor(age), fill=data)) +
     midpoint = 1) +
   xlab("Year") + ylab("Age") +
   theme(legend.position="none")
+}
+# }}}
+
+# plotRetros {{{ ----
+
+plotRetros <- function(run, retros, rho) {
+
+  dy <- dims(run)$maxyear 
+
+  # PLOT
+  plot(run, retros[-1], metrics=list(SSB=ssb, `bar(F)`=fbar, Recruits=rec)) +
+    guides(colour = guide_legend(nrow = 1)) +
+    scale_colour_flr(labels=c(paste(dy, '(final)'),
+      seq(dy - 1, dy - length(retros) +  1))) +
+    scale_y_continuous(labels=fl_labels(),
+      expand = expansion(mult = c(0.05, 0.15))) +
+    geom_text(data=data.frame(qname=factor(c("Recruits", "SSB", "bar(F)"),
+      levels=c("Recruits", "SSB", "bar(F)")),
+      label=paste0("\"Mohn\"*\"'\"*\"s\"~rho == ", rho)),
+      aes(x=Inf, y=Inf, label=label),
+      vjust=1.5, hjust=1.1, size=4, parse=TRUE,
+      inherit.aes = FALSE) +
+      theme(legend.box.spacing=unit(2, "pt"),
+        legend.margin=margin(0, 0, 0, 0))
 }
 # }}}
 

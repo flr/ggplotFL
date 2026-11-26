@@ -98,7 +98,7 @@ setMethod("plot", signature(x="FLQuant", y="missing"),
         collapse= "+"))), scales="free", labeller=label_both)
 		}
 
-    return(p)
+    return(fl_strips(p))
   })
 # }}}
 
@@ -151,7 +151,7 @@ setMethod("plot", signature(x="FLQuants", y="missing"),
         geom_flquantiles(alpha=0.3, probs=probs, na.rm=na.rm) +
         theme(legend.position="bottom", legend.title=element_blank()) +
         xlab("") + ylab("") +
-        scale_y_continuous(labels=scales::label_comma())
+        scale_y_continuous(labels=fl_labels())
       return(p)
     }
 
@@ -272,9 +272,9 @@ setMethod("plot", signature(x="FLQuants", y="missing"),
 
     # ASSEMBLE plot 
     p <- p + xlab("") + ylab("") + theme(legend.position="none") +
-      scale_y_continuous(labels=scales::label_comma())
+      scale_y_continuous(labels=fl_labels())
 
-    return(p)
+    return(fl_strips(p))
   })
 # }}}
 
@@ -417,9 +417,9 @@ setMethod("plot", signature(x="FLQuantPoint", y="missing"),
 
     # ASSEMBLE plot 
     p <- p + xlab("") + ylab("") +
-      scale_y_continuous(labels=scales::label_comma())
+      scale_y_continuous(labels=fl_labels())
 
-    return(p)
+    return(fl_strips(p))
   }
 ) # }}}
 
@@ -481,7 +481,7 @@ setMethod("plot", signature(x="FLQuantPoint", y="FLQuants"),
     # ASSEMBLE plot 
     p <- p + xlab("") + ylab("") + theme(legend.position="none")
 
-    return(p)
+    return(fl_strips(p))
   })
 # }}}
 
@@ -508,7 +508,7 @@ setMethod("plot", signature(x="FLPar", y="missing"),
     theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) +
     theme(axis.text.x = element_text(angle = 90)) +
     scale_x_continuous(n.breaks = 7) +
-    scale_y_continuous(labels=scales::label_comma()) +
+    scale_y_continuous(labels=fl_labels()) +
     guides(fill="none")
 
   }
@@ -746,8 +746,8 @@ setMethod('plot', signature(x='FLSR', y='missing'),
 	p1 <- ggplot(data=na.omit(dat), aes(x=SSB, y=Rec)) + geom_point() +
 		geom_smooth(formula= y ~ x, method='loess', span=3) + xlab(uns) + ylab(unr) +
 		expand_limits(y=0) + expand_limits(x=0) +
-    scale_x_continuous(labels=scales::label_comma()) +
-    scale_y_continuous(labels=scales::label_comma())
+    scale_x_continuous(labels=fl_labels()) +
+    scale_y_continuous(labels=fl_labels())
 
 	# model fit line
 	form <- as.list(model(x))[[3]]
@@ -771,7 +771,8 @@ setMethod('plot', signature(x='FLSR', y='missing'),
 
 	# P4
 	p4 <- ggplot(data=na.omit(dat), aes(x=SSB, y=Residuals)) +
-    geom_point() + geom_smooth(formula= y ~ x, method='loess', span=3)
+    geom_point() + geom_smooth(formula= y ~ x, method='loess', span=3) +
+    scale_x_continuous(labels=fl_labels())
 
 	# P5
 	p5 <- ggplot(data=na.omit(dat), aes(sample = Residuals)) +
@@ -863,7 +864,7 @@ setMethod("plot", signature(x="FLSRs"),
         labels=do.call(legend_label, list(model=mods, param=pars))) +
       theme(legend.position="bottom") +
       guides(color=guide_legend(nrow=length(mods), byrow=TRUE)) +
-      scale_y_continuous(labels=scales::label_comma())
+      scale_y_continuous(labels=fl_labels())
  
     return(p)
   }
@@ -980,7 +981,7 @@ setMethod("plot", signature(x="FLIndices", y="missing"),
     p <- ggplot(fqs, aes_(x=xvar, y=quote(data), group=quote(qname),
       colour=quote(qname), fill=flpalette_colours(quote(qname)))) +
       geom_flquantiles(alpha=0.3) +
-      ylab(ylab) + xlab("") + scale_y_continuous(labels=scales::label_comma()) +
+      ylab(ylab) + xlab("") + scale_y_continuous(labels=fl_labels()) +
       theme(legend.title=element_blank())
     
     if(all(unlist(lapply(x, is, "FLIndexBiomass")))) {
@@ -1073,6 +1074,7 @@ plotListFLQuants <- function(x, probs=c(0.05, 0.25, 0.50, 0.75, 0.95),
     xlab("") + ylab("") +
 		# SET limits to include 0
 		expand_limits(y=0) +
+    scale_y_continuous(labels=fl_labels()) +
     # SET legend with no title
     theme(legend.title = element_blank()) +
     # and only with lines and no title

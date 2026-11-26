@@ -66,6 +66,7 @@ export(
   "plotKobe",
   "plotLengths",
   "plotListFLQuants",
+#  "plotRetros",
   "plotRunstest",
   "plotXval",
   "pubpng",

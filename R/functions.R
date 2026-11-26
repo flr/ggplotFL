@@ -74,6 +74,14 @@ modlabel <- function(model, param) {
   return(labs)
 } # }}}
 
+# fl_labels {{{
+
+# Axis label formatter, set per session with options(ggplotFL.labels=...)
+fl_labels <- function() {
+  getOption("ggplotFL.labels", scales::label_comma())
+}
+# }}}
+
 # label_flqs {{{
 
 #' A ggplot2 labeller for FLQuants
@@ -290,6 +298,18 @@ pubpng <- function(file, plot, width=1600, height=1400, res=200) {
   names(res) <- nam
 
   return(res)
+}
+# }}}
+
+# fl_strips {{{
+
+# Applies left_strips() when options(ggplotFL.strips="left") is set
+fl_strips <- function(p) {
+  if (identical(getOption("ggplotFL.strips", "right"), "left") &&
+    inherits(p$facet, "FacetGrid") && length(p$facet$params$cols) == 0)
+    left_strips(p)
+  else
+    p
 }
 # }}}
 
