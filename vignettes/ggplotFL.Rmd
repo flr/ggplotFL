@@ -11,12 +11,12 @@ tags: [FLR ggplot2]
 license: Creative Commons Attribution-ShareAlike 4.0 International Public License
 ---
 
-PLEASE visit the tutorial on [ggplotFL: plotting FLR objects with ggplot2](http://www.flr-project.org/doc/ggplotFL_plotting_FLR_objects_with_ggplot2.html) at the [FLR website](http://flr-project.org).
+PLEASE visit the tutorial on [ggplotFL: plotting FLR objects with ggplot2](http://www.flrproject.org/doc/ggplotFL_plotting_FLR_objects_with_ggplot2.html) at the [FLR website](http://flrproject.org).
 
 # Download
 
 The tutorial is available in various formats:
 
-- [html](http://www.flr-project.org/doc/ggplotFL_plotting_FLR_objects_with_ggplot2.html)
-- [pdf](http://www.flr-project.org/doc/pdf/ggplotFL_plotting_FLR_objects_with_ggplot2.pdf)
-- [R script](http://www.flr-project.org/doc/R/ggplotFL_plotting_FLR_objects_with_ggplot2.R)
+- [html](http://www.flrproject.org/doc/ggplotFL_plotting_FLR_objects_with_ggplot2.html)
+- [pdf](http://www.flrproject.org/doc/pdf/ggplotFL_plotting_FLR_objects_with_ggplot2.pdf)
+- [R script](http://www.flrproject.org/doc/R/ggplotFL_plotting_FLR_objects_with_ggplot2.R)
