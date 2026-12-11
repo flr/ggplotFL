@@ -6,6 +6,8 @@
 #
 # Distributed under the terms of the European Union Public Licence (EUPL) V.1.1.
 
+utils::globalVariables("iter")
+
 # geom_flquantiles {{{
 
 #' Sampling quantiles
@@ -283,39 +285,119 @@ geom_flpar <- function(mapping = NULL, data, ..., x, na.rm=FALSE) {
   )
 } # }}}
 
-# geom_worm {{{
+# geom_worms {{{
 
-#' A geom for adding worms to probability intervals from geom_flquantiles
+#' Add worms (individual iterations) to a ggplot
 #'
-#' @section Aesthetics:
-#' `geom_worm` understands the following aesthetics (required aesthetics are in bold):
-#' - `colour`
-#' - `linetype`
-#' - `linewidth`
-#' @inheritParams ggplot2::layer
-#' @inheritParams ggplot2::geom_line
-#' @param data Subset of data, select from full object using iter().
+#' Draws lines for individual iterations on top of an existing plot, typically
+#' one showing probability intervals. If the plot or its layers define groups
+#' through `colour`, `fill`, `group` or `linetype`, iterations are selected for
+#' each group.
+#'
+#' @param iter Vector of iterations to plot. If `NULL`, the default, `n`
+#'   iterations are chosen at random from those available.
+#' @param n Number of random iterations per group. Ignored if `iter` is given.
+#' @param ... Further arguments passed to [ggplot2::geom_line()].
+#' @param object An object of class `flworms`, as returned by `geom_worms()`.
+#' @param plot The ggplot object the worms are added to.
+#'
+#' @details
+#' Iterations are shuffled once and each group takes the first `n` it contains,
+#' so groups with the same iteration labels show the same iterations.
+#'
+#' Groups are read from the mappings present when `geom_worms()` is added, so
+#' add it after any layer that defines them. Faceting does not define groups.
+#' When groups exist, worms take the `colour` mapping or, failing that, the
+#' `fill` mapping. Otherwise they are coloured by iteration.
+#'
+#' The random selection is made when the plot is first built, not when the layer
+#' is added. Call [set.seed()] before building to make it reproducible. Each
+#' new addition of `geom_worms()` to a plot makes its own selection.
+#'
+#' An error is raised, when the plot is built, if no data match `iter`. Values
+#' of `iter` that are only partly present are silently skipped.
+#'
+#' @return `geom_worms()` returns an object of class `flworms`. Adding it to a
+#'   ggplot returns that plot with an extra [ggplot2::geom_line()] layer.
 #'
 #' @examples
+#' \dontrun{
 #' data(ple4)
 #' x <- rlnorm(200, log(catch(ple4)), 0.3)
-#' plot(x) + geom_worm(data=iter(x, 1:4))
-#'
-#' x <- FLQuants(C=rlnorm(200, log(catch(ple4)), 0.3),
-#'   F=rlnorm(200, fbar(ple4), 0.2))
-#' plot(x) + geom_worm(data=iter(x, 1:4))
+#' set.seed(123)
+#' plot(x) + geom_worms()
+#' plot(x) + geom_worms(n = 3, linewidth = 0.3)
+#' plot(x) + geom_worms(iter = 1:5, colour = "black")
+#' }
 
-geom_worm <- function(data, mapping = aes(colour=iter), ...,
-  stat="identity", position="identity", na.rm=FALSE) {
-  
-  data <- as.data.frame(data)
-
-  layer(
-    geom = GeomLine, mapping = mapping,  data = data, stat = stat, 
-    position = position, inherit.aes = TRUE,
-    params = list(na.rm = na.rm, ...)
-  )
+geom_worms <- function(iter = NULL, n = 5, ...) {
+  structure(list(iter = iter, n = n, args = list(...)), class = "flworms")
 }
+
+#' @rdname geom_worms
+ggplot_add.flworms <- function(object, plot, ...) {
+
+  # GET plot mappings
+  maps <- c(list(plot$mapping), lapply(plot$layers, function(l) l$mapping))
+
+  quos <- unlist(lapply(maps, function(m) {
+    m <- as.list(m)
+    m[names(m) %in% c("colour", "fill", "group", "linetype")]
+  }), recursive = FALSE)
+
+  # EXTRACT groups definitions
+  vars <- unlist(lapply(quos, function(q) all.vars(rlang::quo_get_expr(q))))
+  vars <- setdiff(intersect(unique(vars), names(plot$data)), "iter")
+
+  # ADD if needed
+  if (length(vars) == 0) {
+    mapping <- aes(colour = iter, group = iter)
+  } else {
+    mapping <- aes(group = interaction(iter, !!!rlang::syms(vars)))
+
+    # TAKE group colour (or fill)
+    col <- c(quos[names(quos) == "colour"], quos[names(quos) == "fill"])
+
+    if (length(col))
+      mapping$colour <- col[[1]]
+  }
+
+  ord <- NULL
+
+  # SELECT iters
+  pick <- function(d) {
+
+    d <- as.data.frame(d)
+    
+    if (is.null(ord)) {
+      a <- as.character(if (is.null(object$iter)) unique(d$iter) else object$iter)
+      ord <<- if (is.null(object$iter)) a[sample.int(length(a))] else a
+    }
+
+    grp <- if (length(vars)) interaction(d[vars], drop = TRUE) else rep(1, nrow(d))
+    keep <- logical(nrow(d))
+    
+    for (i in split(seq_len(nrow(d)), grp)) {
+
+      use <- ord[ord %in% d$iter[i]]
+
+      if (is.null(object$iter))
+        use <- head(use, object$n)
+      
+      keep[i] <- d$iter[i] %in% use
+    }
+    
+    # STOP if iters not present
+    if (!any(keep))
+      stop("none of the requested iters are in the plot data")
+
+    d[keep, ]
+  }
+
+  # ADD geom_line layer
+  plot + do.call(geom_line, c(list(mapping = mapping, data = pick), object$args))
+}
+
 # }}}
 
 # geom_fwd

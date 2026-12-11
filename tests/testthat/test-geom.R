@@ -35,12 +35,12 @@ test_that("geom_flpar adds a horizontal line at the parameter value", {
 
 }) # }}}
 
-# -- geom_worm {{{
-test_that("geom_worm adds lines for the requested iters", {
+# -- geom_worms {{{
+test_that("geom_worms adds lines for the requested iters", {
 
   x <- FLQuant(rnorm(40, 10, 1), dim=c(1, 4, 1, 1, 1, 10),
     dimnames=list(age=1, year=2000:2003, iter=1:10))
-  p <- plot(x) + geom_worm(data=iter(x, 1:4))
+  p <- plot(x) + geom_worms(iter=1:4)
   expect_s3_class(p, "ggplot")
   expect_no_error(ggplot_build(p))
 

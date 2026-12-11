@@ -17,12 +17,15 @@ importFrom("stats",
   "reshape")
 
 importFrom("utils",
-  "data")
+  "data",
+  "head")
 
 importFrom("rlang",
   ".data",
   "as_name",
-  "quo_name")
+  "quo_get_expr",
+  "quo_name",
+  "syms")
 
 importFrom("grid",
   "grid.draw")
@@ -56,7 +59,7 @@ export(
   "flpalette_grads",
   "geom_flpar",
   "geom_flquantiles",
-  "geom_worm",
+  "geom_worms",
   "human_numbers",
   "integer_breaks",
   "label_flqs",
@@ -75,3 +78,4 @@ export(
   "stat_flquantiles")
 
 S3method("-", gg)
+S3method(ggplot2::ggplot_add,flworms)
