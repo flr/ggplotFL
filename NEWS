@@ -1,4 +1,12 @@
- ggplotFL 2.7.1
+ ggplotFL 2.7.5
+
+ NEW FEATURES
+
+- A new geom_worms function to add worm plots of single iterations on top of geom_flquantiles. plot() methods have moved to using it.
+- Added package options for positioning of strip labels and axis number labeller.
+
+
+ ggplotFL 3.7.1
 
  NEW FEATURES
 
