@@ -154,8 +154,8 @@ setMethod("plot", signature(x="FLQuants", y="missing"),
 
       p <- ggplot(x, aes(x = date, y = data,
           colour = qname, fill = qname, group = qname)) +
-        geom_flquantiles(alpha = 0.3) +
-        ylab(ylab) + xlab("") +
+        geom_flquantiles(alpha = 0.3, probs=probs) +
+        ylab("") + xlab("") +
         scale_y_continuous(labels = fl_labels()) +
         theme_flr_palettes() +
         theme(legend.title = element_blank())
@@ -518,8 +518,8 @@ setMethod("plot", signature(x="FLStock", y="missing"),
 
     # HACK for F units
     if("F" %in% names(metrics))
-      units(metrics$F) <- paste0(range(x, c("minfbar", "maxfbar")),
-        collapse="-")
+      units(metrics$F) <- paste("ages", paste0(range(x, c("minfbar", "maxfbar")),
+        collapse="-"), sep=" ")
   
     # ADAPT for 2-sex model
     if("SSB" %in% names(metrics)) {

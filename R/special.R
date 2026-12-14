@@ -188,7 +188,7 @@ plotXval <- function(x, y="missing", order="inverse") {
   else {
     idx <- an(names(y)) == dims(x[[1]])$maxyear
     if(sum(idx) == 1)
-      idr <- which(idr)
+      idr <- which(idx)
     else
       stop("Could not identify reference run (to last year).")
   }
@@ -407,11 +407,13 @@ setGeneric('plotLengths', function(x, ...) standardGeneric('plotLengths'))
 #'   geom_vline(data=as.data.frame(FLPar(L50=38)), aes(xintercept=data),
 #'   linewidth=1)
 #' plotLengths(les) +
-#'   geom_vline(data=as.data.frame(FLPar(seq(38, 46, length=10), dimnames=list(params='L50', year=1957:1966, iter=1))), aes(xintercept=data),
-#'   linewidth=1)
+#'   geom_vline(data=as.data.frame(FLPar(seq(38, 46, length=10),
+#'     dimnames=list(params='L50', year=1957:1966, iter=1))), aes(xintercept=data),
+#'     linewidth=1)
 #' plotLengths(les, block="lustrum") +
-#'   geom_vline(data=as.data.frame(FLPar(seq(38, 46, length=10), dimnames=list(params='L50', year=1957:1966, iter=1))), aes(xintercept=data),
-#'   linewidth=1)
+#'   geom_vline(data=as.data.frame(FLPar(seq(38, 46, length=10),
+#'     dimnames=list(params='L50', year=1957:1966, iter=1))), aes(xintercept=data),
+#'     linewidth=1)
 
 # TODO: plotComps
 # TODO: OPTION to remove mean/median
