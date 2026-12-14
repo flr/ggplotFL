@@ -80,7 +80,10 @@ setMethod("plot", signature(x="FLQuant", y="missing"),
 function(x, probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE, ...) {
 
   # GET base plot from plot(FLQuants)
-  p <- plot(FLQuants(x), probs=probs, na.rm=na.rm, ...)
+  p <- plot(FLQuants(x), probs=probs, na.rm=na.rm, ...) +
+    theme(palette.colour.discrete = function(n) rep("black", n),
+      palette.fill.discrete = function(n) rep("grey40", n),
+    legend.position = "none")
   
   # PARSE dimensions > 1 for new facets
   ldi <- c(names(x)[-c(2,3,4,6)][dim(x)[-c(2,3,4,6)] > 1])
@@ -145,13 +148,17 @@ setMethod("plot", signature(x="FLQuants", y="missing"),
 
     # SINGLE panel, all FLQuants overlaid
     if(single) {
+
       its <- max(unlist(lapply(x, function(i) dim(i)[6])))
       if(its == 1) probs <- 0.50
-      p <- ggplot(x, aes(x=date, y=data, fill=qname, colour=qname)) +
-        geom_flquantiles(alpha=0.3, probs=probs, na.rm=na.rm) +
-        theme(legend.position="bottom", legend.title=element_blank()) +
-        xlab("") + ylab("") +
-        scale_y_continuous(labels=fl_labels())
+
+      p <- ggplot(x, aes(x = date, y = data,
+          colour = qname, fill = qname, group = qname)) +
+        geom_flquantiles(alpha = 0.3) +
+        ylab(ylab) + xlab("") +
+        scale_y_continuous(labels = fl_labels()) +
+        theme_flr_palettes() +
+        theme(legend.title = element_blank())
 
       # PLOT worms, if any
       if (!is.null(worms) && !isFALSE(worms)) {
@@ -160,7 +167,7 @@ setMethod("plot", signature(x="FLQuants", y="missing"),
 
         p <- p + geom_worms(iter = if (isTRUE(worms)) NULL else worms)
       }
-      return(p)
+      return(p + theme_flr_palettes())
     }
 
     # SWITCH off ribbons
@@ -544,15 +551,16 @@ setMethod("plot", signature(x="FLStock", y="missing"),
   
     # ADD legend if 2 sexes  
     if("SSB" %in% names(metrics))
-    if(all(dimnames(metrics$SSB)$unit %in% c("F", "M"))) {
-      return(p +
-        theme(legend.position="bottom", legend.key=element_blank()) +
-        labs(color="Sex") +
-        scale_color_manual(name="", 
-          labels=c("Both", "F", "M"),
-          values=flpalette_colours(3))
-      )
-    }
+      if(all(dimnames(metrics$SSB)$unit %in% c("F", "M"))) {
+        return(p +
+          theme(legend.position="bottom", legend.key=element_blank()) +
+          labs(color="Sex") +
+          scale_color_manual(name="", 
+            labels=c("Both", "F", "M"),
+            values=flpalette_colours(3))
+        )
+      }
+
 		return(p)
 	}
 ) # }}}
@@ -952,12 +960,14 @@ setMethod("plot", signature(x="FLIndices", y="missing"),
       xvar <- quote(date)
     else
       xvar <- quote(year)
-    
-    p <- ggplot(fqs, aes_(x=xvar, y=quote(data), group=quote(qname),
-      colour=quote(qname), fill=flpalette_colours(quote(qname)))) +
-      geom_flquantiles(alpha=0.3) +
-      ylab(ylab) + xlab("") + scale_y_continuous(labels=fl_labels()) +
-      theme(legend.title=element_blank())
+
+    p <- ggplot(fqs, aes(x = !!xvar, y = data,
+      colour = qname, fill = qname)) +
+      geom_flquantiles(alpha = 0.3) +
+      ylab(ylab) + xlab("") +
+      scale_y_continuous(labels = fl_labels()) +
+      theme_flr_palettes() +
+      theme(legend.title = element_blank())
     
     if(all(unlist(lapply(x, is, "FLIndexBiomass")))) {
       return(p)

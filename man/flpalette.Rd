@@ -2,56 +2,97 @@
 % Please edit documentation in R/palette.R
 \name{flpalette}
 \alias{flpalette}
+\alias{flinetypes}
 \alias{flpalette_colours}
 \alias{flpalette_grads}
 \alias{scale_colour_flr}
-\title{A high-contrast palette to use in ggplotFL}
+\alias{scale_fill_flr}
+\alias{scale_linetype_flr}
+\alias{theme_flr_palettes}
+\title{High-contrast palette and line types for ggplotFL}
 \usage{
 flpalette
+
+flinetypes
 
 flpalette_colours(n = length(flpalette))
 
 flpalette_grads(palette = flpalette, reverse = FALSE, ...)
 
-scale_colour_flr(palette = flpalette, discrete = TRUE, reverse = FALSE, ...)
+scale_colour_flr(
+  discrete = TRUE,
+  reverse = FALSE,
+  ...,
+  gradient = c("#6699CC", "#332288")
+)
+
+scale_fill_flr(
+  discrete = TRUE,
+  reverse = FALSE,
+  ...,
+  gradient = c("#DEEBF7", "#332288")
+)
+
+scale_linetype_flr(...)
+
+theme_flr_palettes()
 }
 \arguments{
-\item{n}{Number of colours or individual colours to return, or number of colours to interpolate.}
+\item{n}{A single number of colours, taken from the start of the palette, or
+a vector of two or more positions.}
 
-\item{palette}{Palette subset to create a gradual scale from, defaults to *flpalette*.}
+\item{palette}{Colours to interpolate between, defaults to \code{flpalette}.}
 
-\item{reverse}{Should the palette be reversed, FALSE.}
+\item{reverse}{Should the colours be reversed? Defaults to FALSE. For
+discrete scales, only the colours in use are reversed.}
 
-\item{...}{Elements to subset from palette, by name or position.}
+\item{...}{Further arguments passed to the scale function, or to
+\code{colorRampPalette} by \code{flpalette_grads}.}
 
-\item{discrete}{Is the palette to be applied to a discrete variable, TRUE.}
+\item{discrete}{Is the variable discrete? Defaults to TRUE.}
+
+\item{gradient}{Colours, from low to high, for continuous variables.}
 }
 \value{
-A named vector of colors and HEX codes, or a function to obtain a gradient of colors fo a given length.
+\code{flpalette_colours} returns a character vector of HEX codes,
+  \code{flpalette_grads} a function of the number of colours, the
+  \code{scale_*} functions a ggplot2 scale, and \code{theme_flr_palettes} a
+  ggplot2 theme object.
 }
 \description{
-Plot methods defined in the ggplotFL package make use by default of a palette
-with a high contrast, useful to separate time series or categories. The palette
-consist of seven colours: red, blue, green, violet, orange, yellow and brown.
-This palette can be inspected at the [colorbrewe2.org site](http://colorbrewer2.org/?type=qualitative&scheme=Set1&n=7#type=qualitative&scheme=Set1&n=7).
+Colours, line types, scales and theme settings used by default in the plot
+methods of the ggplotFL package.
 }
 \details{
-The palette is accessible as a named vector, *flpalette*. Two functions are
-also available to manipualte the palette. One to extract a subset of the
-palette, *flpalette_colours*, and another to create a gradation of colours
-between two or more of the palette colours, *flpalette_grads*.
+\code{flpalette} holds seven colours chosen for lines on a white background:
+red, dark blue, green, wine, ochre, purple and violet. \code{flinetypes}
+holds the line type matching each position. Some colours can be hard to tell
+apart, particularly with colour vision deficiency, so combine colour with
+line type, direct labels or facets when plotting many groups.
+
+\code{flpalette_colours} extracts colours from the palette, and
+\code{flpalette_grads} creates a function that interpolates between colours.
+\code{scale_colour_flr}, \code{scale_fill_flr} and \code{scale_linetype_flr}
+add the palette to a single plot. \code{theme_flr_palettes} sets it as the
+default through the theme, so users can replace any scale without a message.
+A complete theme, such as \code{theme_bw()}, added afterwards removes these
+settings.
 }
 \examples{
-# CHECK flpalette
- flpalette
- scales::show_col(flpalette)
+flpalette
+scales::show_col(flpalette)
+
 flpalette_colours()
 flpalette_colours(5)
 flpalette_colours(2:3)
-flpalette_grads(flpalette_colours(3))(20)
-}
-\seealso{
-\link{FLComp}
+
+flpalette_grads(flpalette_colours(c(1, 3)))(20)
+
+p <- ggplot2::ggplot(mtcars,
+    ggplot2::aes(wt, mpg, colour = factor(cyl), linetype = factor(cyl))) +
+  ggplot2::geom_line()
+p + scale_colour_flr() + scale_linetype_flr()
+p + theme_flr_palettes()
 }
 \author{
 The FLR Team

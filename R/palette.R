@@ -6,107 +6,144 @@
 #
 # Distributed under the terms of the European Union Public Licence (EUPL) V.1.1.
 
+
 # flpalette {{{
 
-#' A high-contrast palette to use in ggplotFL
-#' 
-#' Plot methods defined in the ggplotFL package make use by default of a palette
-#' with a high contrast, useful to separate time series or categories. The palette
-#' consist of seven colours: red, blue, green, violet, orange, yellow and brown.
-#' This palette can be inspected at the [colorbrewe2.org site](http://colorbrewer2.org/?type=qualitative&scheme=Set1&n=7#type=qualitative&scheme=Set1&n=7).
+#' High-contrast palette and line types for ggplotFL
 #'
-#' The palette is accessible as a named vector, *flpalette*. Two functions are
-#' also available to manipualte the palette. One to extract a subset of the
-#' palette, *flpalette_colours*, and another to create a gradation of colours
-#' between two or more of the palette colours, *flpalette_grads*.
+#' Colours, line types, scales and theme settings used by default in the plot
+#' methods of the ggplotFL package.
 #'
-#' @param ... Elements to subset from palette, by name or position.
-#' @param palette Palette subset to create a gradual scale from, defaults to *flpalette*.
-#' @param reverse Should the palette be reversed, FALSE.
-#' @param discrete Is the palette to be applied to a discrete variable, TRUE.
-#' @param n Number of colours or individual colours to return, or number of colours to interpolate.
+#' \code{flpalette} holds seven colours chosen for lines on a white background:
+#' red, dark blue, green, wine, ochre, purple and violet. \code{flinetypes}
+#' holds the line type matching each position. Some colours can be hard to tell
+#' apart, particularly with colour vision deficiency, so combine colour with
+#' line type, direct labels or facets when plotting many groups.
 #'
-#' @return A named vector of colors and HEX codes, or a function to obtain a gradient of colors fo a given length.
+#' \code{flpalette_colours} extracts colours from the palette, and
+#' \code{flpalette_grads} creates a function that interpolates between colours.
+#' \code{scale_colour_flr}, \code{scale_fill_flr} and \code{scale_linetype_flr}
+#' add the palette to a single plot. \code{theme_flr_palettes} sets it as the
+#' default through the theme, so users can replace any scale without a message.
+#' A complete theme, such as \code{theme_bw()}, added afterwards removes these
+#' settings.
+#'
+#' @param n A single number of colours, taken from the start of the palette, or
+#'   a vector of two or more positions.
+#' @param palette Colours to interpolate between, defaults to \code{flpalette}.
+#' @param discrete Is the variable discrete? Defaults to TRUE.
+#' @param reverse Should the colours be reversed? Defaults to FALSE. For
+#'   discrete scales, only the colours in use are reversed.
+#' @param gradient Colours, from low to high, for continuous variables.
+#' @param ... Further arguments passed to the scale function, or to
+#'   \code{colorRampPalette} by \code{flpalette_grads}.
+#'
+#' @return \code{flpalette_colours} returns a character vector of HEX codes,
+#'   \code{flpalette_grads} a function of the number of colours, the
+#'   \code{scale_*} functions a ggplot2 scale, and \code{theme_flr_palettes} a
+#'   ggplot2 theme object.
 #'
 #' @name flpalette
 #' @rdname flpalette
-#'
 #' @author The FLR Team
-#' @seealso \link{FLComp}
 #' @keywords color
 #' @examples
-#' # CHECK flpalette
-#'  flpalette
-#'  scales::show_col(flpalette)
-
-flpalette <- c("#999999", "#d55e00", "#0072b2", "#009e73",
-  "#cc79a7", "#e69f00", "#56b4e9")
-
-#' @rdname flpalette
-#' @examples
+#' flpalette
+#' scales::show_col(flpalette)
+#'
 #' flpalette_colours()
 #' flpalette_colours(5)
 #' flpalette_colours(2:3)
+#'
+#' flpalette_grads(flpalette_colours(c(1, 3)))(20)
+#'
+#' p <- ggplot2::ggplot(mtcars,
+#'     ggplot2::aes(wt, mpg, colour = factor(cyl), linetype = factor(cyl))) +
+#'   ggplot2::geom_line()
+#' p + scale_colour_flr() + scale_linetype_flr()
+#' p + theme_flr_palettes()
+NULL
 
-flpalette_colours <- function(n=length(flpalette)) {
+# }}}
 
-  return(unname(flpalette[seq(n)]))
+# flpalette & flinetypes {{{
+
+#' @rdname flpalette
+flpalette <- c("#B91D27", "#3F3FA0", "#2E8B57", "#882255", "#AA7700",
+  "#AA4499", "#9966CC")
+
+#' @rdname flpalette
+flinetypes <- c("solid", "solid", "longdash", "dashed", "solid",
+  "dotdash", "twodash")
+# }}}
+
+# flpalette_colours & grads {{{
+
+#' @rdname flpalette
+flpalette_colours <- function(n = length(flpalette)) {
+  idx <- if (length(n) == 1) seq_len(n) else n
+  if (any(idx > length(flpalette))) {
+    stop("flpalette has only ", length(flpalette), " colours.")
+  }
+  unname(flpalette[idx])
 }
 
 #' @rdname flpalette
-#' @examples
-#' flpalette_grads(flpalette_colours(3))(20)
-flpalette_grads <- function(palette = flpalette, reverse = FALSE,
-  ...) {
-
+flpalette_grads <- function(palette = flpalette, reverse = FALSE, ...) {
   if (reverse)
     palette <- rev(palette)
 
-  return(colorRampPalette(palette, ...))
+  grDevices::colorRampPalette(palette, ...)
 }
 # }}}
 
-# scale_fill/colour_flr {{{
-
-#' High contrast discrete and continuous palettes
-#' 
-#' Discrete and continuous versions of the standard ggplotFL palette.
-#' See \link{flpalette} fo further details.
-#'
-#' @param palette Palette subset to create a gradual scale from, defaults to *flpalette*.
-#' @param discrete Is the palette to be applied to a discrete variable, TRUE.
-#' @param reverse Should the palette be reversed, FALSE.
-#' @param ... Other arguments to be passed to the scale functions
-#'
-#' @return A function.
-#'
-#' @name scale_fill_flr
-#' @rdname scale_fill_flr
-#'
-#' @author The FLR Team
-#' @seealso \link{flpalette}
-#' @keywords color
-
-scale_fill_flr <- function(palette = flpalette, discrete = TRUE, reverse = FALSE, ...) {
-
+# scale_colour_flr, scale_fill_flr, scale_linetype_flr {{{
+#' @rdname flpalette
+scale_colour_flr <- function(discrete = TRUE, reverse = FALSE, ...,
+  gradient = c("#6699CC", "#332288")) {
   if (discrete) {
-    discrete_scale("fill", "flpalette", palette = flpalette_colours, ...)
+    pal <- function(n) {
+      cols <- flpalette_colours(n)
+      if (reverse) rev(cols) else cols
+    }
+    ggplot2::discrete_scale("colour", palette = pal, ...)
   } else {
-    pal <- flpalette_grads(palette = palette, reverse = reverse)
-    scale_fill_gradientn(colours = pal(256), ...)
+    if (reverse) gradient <- rev(gradient)
+    ggplot2::scale_colour_gradientn(colours = gradient, ...)
   }
 }
 
 #' @rdname flpalette
-
-scale_colour_flr <- function(palette = flpalette, discrete = TRUE, reverse = FALSE, ...) {
-
+scale_fill_flr <- function(discrete = TRUE, reverse = FALSE, ...,
+  gradient = c("#DEEBF7", "#332288")) {
   if (discrete) {
-    discrete_scale("colour", "flpalette", palette = flpalette_colours, ...)
+    pal <- function(n) {
+      cols <- flpalette_colours(n)
+      if (reverse) rev(cols) else cols
+    }
+    ggplot2::discrete_scale("fill", palette = pal, ...)
   } else {
-    pal <- flpalette_grads(palette = palette, reverse = reverse)
-    scale_colour_gradientn(colours = pal(256), ...)
+    if (reverse) gradient <- rev(gradient)
+    ggplot2::scale_fill_gradientn(colours = gradient, ...)
   }
 }
 
+#' @rdname flpalette
+scale_linetype_flr <- function(...) {
+  ggplot2::scale_linetype_manual(..., values = flinetypes)
+}
+# }}}
+
+# theme_flr_palettes {{{
+
+#' @rdname flpalette
+theme_flr_palettes <- function() {
+  ggplot2::theme(
+    palette.colour.discrete = flpalette_colours,
+    palette.fill.discrete = flpalette_colours,
+    palette.linetype.discrete = function(n) flinetypes[seq_len(n)],
+    palette.colour.continuous = c("#6699CC", "#332288"),
+    palette.fill.continuous = c("#DEEBF7", "#332288")
+  )
+}
 # }}}

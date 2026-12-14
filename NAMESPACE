@@ -69,13 +69,14 @@ export(
   "plotKobe",
   "plotLengths",
   "plotListFLQuants",
-#  "plotRetros",
   "plotRunstest",
   "plotXval",
   "pubpng",
   "scale_colour_flr",
   "scale_fill_flr",
-  "stat_flquantiles")
+  "scale_linetype_flr",
+  "stat_flquantiles",
+  "theme_flr_palettes")
 
 S3method("-", gg)
 S3method(ggplot2::ggplot_add,flworms)
