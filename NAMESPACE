@@ -53,6 +53,7 @@ exportMethods(
   "plot")
 
 export(
+  "annotation_flquantile_key",
   "eqlabel",
   "flpalette",
   "flpalette_colours",
@@ -80,3 +81,4 @@ export(
 
 S3method("-", gg)
 S3method(ggplot2::ggplot_add,flworms)
+S3method(ggplot2::ggplot_add,flquantile_key)

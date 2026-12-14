@@ -27,7 +27,8 @@ Imports:
 Suggests:
   knitr,
   rmarkdown,
-  testthat
+  testthat,
+  digest
 VignetteBuilder: knitr
 URL: http://flr-project.org/ggplotFL
 BugReports: https://github.com/flr/ggplotFL/issues
@@ -37,6 +38,7 @@ Collate:
   'allGenerics.R'
   'palette.R'
   'geom.R'
+  'annotate.R'
   'functions.R'
   'ggplot.R'
   'plot.R'
