@@ -371,10 +371,10 @@ setMethod("plot", signature(x="FLQuantPoint", y="missing"),
     p <- ggplot(x, aes(x=date))
    
     # ELEMENTS to add
-    if(!all(is.na(p$data$median)) & mean)
+    if(!all(is.na(p$data$median)) & median)
        p <- p + geom_line(aes(y=median), linetype=1)
 
-    if(!all(is.na(p$data$mean)) & median)
+    if(!all(is.na(p$data$mean)) & mean)
        p <- p + geom_line(aes(y=mean), linetype=2)
 
     if(!all(is.na(p$data[, c("lowq", "uppq")])))
