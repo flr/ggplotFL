@@ -115,7 +115,7 @@ statFLQuantiles <- function() ggproto("StatFLQuantiles", Stat,
   compute_group = function(data, scales, probs=c(0.10, 0.50, 0.90), na.rm=TRUE) {
     
     grid <- as.data.frame(do.call("rbind",
-      as.list(tapply(data$y, data$x, quantile, na.rm=TRUE, names=FALSE,
+      as.list(tapply(data$y, data$x, quantile, na.rm=na.rm, names=FALSE,
       probs=probs))))
     
     grid$x <- as.numeric(rownames(grid))
@@ -184,7 +184,7 @@ stat_flquantiles <- function(mapping = NULL, data = NULL, geom = "line",
   layer(
     stat = statFLQuantiles(), data = data, mapping = mapping, geom = geom, 
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(na.rm = TRUE, ...)
+    params = list(na.rm = na.rm, ...)
   )
 } # }}}
 
