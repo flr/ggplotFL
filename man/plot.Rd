@@ -44,7 +44,7 @@
 
 \S4method{plot}{FLQuants,missing}(
   x,
-  probs = getOption("ggplotFL.probs"),
+  probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
   na.rm = FALSE,
   worms = iter,
   iter = NULL,

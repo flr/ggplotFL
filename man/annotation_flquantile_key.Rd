@@ -9,7 +9,7 @@ annotation_flquantile_key(
   title = "",
   labels = NULL,
   text_size = 3,
-  key_colour = "grey50",
+  key_colour = "auto",
   text_colour = "black",
   height = 0.065
 )
