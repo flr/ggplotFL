@@ -312,18 +312,19 @@ setMethod("plot", signature(x="FLQuants", y="FLPar"),
 
 setMethod("plot", signature(x="FLQuants", y="FLPars"),
 	function(x, y, ...) {
-	
+
 		p <- plot(x)
 
     # GET name variable mapped to y axis
     dnm <- quo_name(p$mapping$y)
     
     # CREATE df with right names
-    dat <- do.call(rbind, c(mapply(function(i, j)
-      cbind(as.data.frame(i, drop=TRUE), qname=j), y, names(y),
-      SIMPLIFY=FALSE), make.row.names = FALSE))
-    colnames(dat)[2] <- dnm
-    # DEBUG factors to character
+    dat <- do.call(rbind, mapply(function(y, ny)
+      cbind(as.data.frame(y), qname=ny), y=y, ny=names(y), SIMPLIFY=FALSE))
+
+    colnames(dat)[3] <- dnm
+    
+    # CONVERT factors to character
     dat[,"params"] <- as.character(dat[,"params"])
 
 		# FIX common mixmatch between refpts and FLStock slots naming
