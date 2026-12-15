@@ -124,10 +124,7 @@ test_that("every plot method and function has an example and renders", {
   on.exit(dev.off())
 
   for (sig in names(cases)) {
-    # print() is what actually builds and draws a ggplot
     expect_error(print(cases[[sig]]() + ggplot2::ggtitle(sig)), NA,
       label=sig)
   }
-
-  invisible(out)
 })
