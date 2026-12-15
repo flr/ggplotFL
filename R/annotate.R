@@ -49,7 +49,7 @@ utils::globalVariables("x")
 #'   annotation_flquantile_key(position = "topleft") 
 
 annotation_flquantile_key <- function(position = "bottomright",
-  title = "", labels = NULL, text_size = 3, key_colour = "grey50",
+  title = "", labels = NULL, text_size = 3, key_colour = "auto",
   text_colour = "black", height = 0.065) {
     
   valid_positions <- c(
@@ -386,34 +386,89 @@ ggplot_add.flquantile_key <- function(object, plot, object_name, ...) {
     d[keep, c("PANEL", "x", "y"), drop = FALSE]
   })
 
-is_fan <- vapply(plot$layers, function(l) {
-  inherits(l$geom, "GeomRibbon") &&
-    inherits(l$stat, "StatFLQuantiles")
-}, logical(1))
+  is_fan <- vapply(plot$layers, function(l) {
+    inherits(l$geom, "GeomRibbon") &&
+      inherits(l$stat, "StatFLQuantiles")
+  }, logical(1))
+  
 
-valid_data <- lapply(built$data[is_fan], function(d) {
-  if (!all(c("PANEL", "x", "ymin", "ymax") %in% names(d))) {
-    return(NULL)
+  key_colour <- object$key_colour
+  
+  if (identical(key_colour, "auto")) {
+    fills <- unlist(lapply(built$data[is_fan], function(d) {
+      if (!all(c("PANEL", "fill", "x", "ymin", "ymax") %in% names(d))) {
+        return(character())
+      }
+  
+      keep <- as.character(d$PANEL) == as.character(target_panel) &
+        is.finite(d$x) &
+        is.finite(d$ymin) &
+        is.finite(d$ymax) &
+        !is.na(d$fill)
+  
+      d$fill[keep]
+    }), use.names = FALSE)
+  
+    if (length(fills) == 0L) {
+      stop("Could not determine the ribbon fill colour.", call. = FALSE)
+    }
+  
+    # Normalise equivalent names and hex colours before comparing them.
+    rgba <- grDevices::col2rgb(fills, alpha = TRUE)
+  
+    if (any(rgba[4, ] != 255L)) {
+      stop(
+        "Automatic key colour does not support fills with embedded alpha. ",
+        "Set `key_colour` explicitly.",
+        call. = FALSE
+      )
+    }
+  
+    fills <- unique(grDevices::rgb(
+      rgba[1, ], rgba[2, ], rgba[3, ],
+      maxColorValue = 255
+    ))
+  
+    key_colour <- if (length(fills) == 1L) {
+      fills[1L]
+    } else {
+      "grey50"
+    }
   }
 
-  keep <- as.character(d$PANEL) == as.character(target_panel) &
-    is.finite(d$x) &
-    is.finite(d$ymin) &
-    is.finite(d$ymax)
+  valid_data <- lapply(built$data[is_fan], function(d) {
+    
+    if (!all(c("PANEL", "x", "ymin", "ymax") %in% names(d))) {
+      return(NULL)
+    }
+  
+    keep <- as.character(d$PANEL) == as.character(target_panel) &
+      is.finite(d$x) &
+      is.finite(d$ymin) &
+      is.finite(d$ymax)
 
-  if (!any(keep)) {
-    return(NULL)
-  }
+    if (!any(keep)) {
+      return(NULL)
+    }
 
-  out <- d[keep, c("PANEL", "x", "ymin"), drop = FALSE]
-  names(out)[names(out) == "ymin"] <- "y"
-  out
-})
+    out <- d[keep, c("PANEL", "x", "ymin"), drop = FALSE]
+    names(out)[names(out) == "ymin"] <- "y"
+  
+    out
+  })
 
   coords <- do.call(rbind, valid_data)
-  key_x <- coords$x[1]
-  key_y <- coords$y[1]
+  
+  # Keep the extent in transformed space for draw_panel().
   x_extent <- range(coords$x, finite = TRUE)
+  
+  # Return the layer's x and y values to data space before rebuilding.
+  x_scale <- built$layout$panel_scales_x[[target_layout$SCALE_X[1L]]]
+  y_scale <- built$layout$panel_scales_y[[target_layout$SCALE_Y[1L]]]
+  
+  key_x <- x_scale$get_transformation()$inverse(coords$x[1L])
+  key_y <- y_scale$get_transformation()$inverse(coords$y[1L])
+  
 
   # Include only the facet variables, not the panel-layout metadata.
   facet_vars <- setdiff(
@@ -445,7 +500,7 @@ valid_data <- lapply(built$data[is_fan], function(d) {
       title = object$title,
       position = object$position,
       text_size = object$text_size,
-      key_colour = object$key_colour,
+      key_colour = key_colour,
       text_colour = object$text_colour,
       height = object$height,
       x_extent = x_extent

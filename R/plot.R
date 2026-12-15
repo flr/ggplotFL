@@ -301,7 +301,7 @@ setMethod("plot", signature(x="FLQuants", y="FLPar"),
 	}
 ) # }}}
 
-# plot (FLQuants, FLPars) {{{
+# plot(FLQuants, FLPars) {{{
 
 #' @aliases plot,FLQuants,FLPars-method
 #' @rdname plot
