@@ -1,8 +1,8 @@
 import("methods")
 import("data.table")
-import("ggplot2")
-import("patchwork")
+import(ggplot2, except = "%+%")
 import("FLCore")
+import("patchwork")
 
 importFrom("grDevices",
   "colorRampPalette",
