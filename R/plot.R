@@ -146,122 +146,120 @@ function(x, y, ..., probs = getOption("ggplotFL.probs"), na.rm=FALSE,
 #'  plot(FLQuants(SSB=ssb(ple4), rec=rec(ple4)))
 #'  plot(FLQuants(SSB=ssb(ple4), rec=rec(ple4)), probs = NULL)
 
-setMethod("plot", signature(x="FLQuants", y="missing"),
-	function(x, probs = getOption("ggplotFL.probs"), na.rm=FALSE, worms=iter,
-    iter=NULL, single=FALSE) {
+setMethod("plot", signature(x = "FLQuants", y = "missing"),
+  function(x, probs = c(0.05, 0.25, 0.50, 0.75, 0.95),
+    na.rm = FALSE, worms = iter, iter = NULL, single = FALSE) {
 
-    # SINGLE panel, all FLQuants overlaid
-    if(single) {
-
-      its <- max(unlist(lapply(x, function(i) dim(i)[6])))
-      if(its == 1) probs <- 0.50
-
-      p <- ggplot(x, aes(x = date, y = data,
-          colour = qname, fill = qname, group = qname)) +
-        geom_flquantiles(alpha = 0.3, probs=probs) +
-        ylab("") + xlab("") +
-        scale_y_continuous(labels = fl_labels()) +
-        theme_flr_palettes() +
-        theme(legend.title = element_blank())
-
-      # PLOT worms, if any
-      if (!is.null(worms) && !isFALSE(worms)) {
-        .Deprecated(msg = paste("'worms' in plot() is deprecated,",
-        "add + geom_worms() to the plot instead"))
-
-        p <- p + geom_worms(iter = if (isTRUE(worms)) NULL else worms)
-      }
-      return(p + theme_flr_palettes())
-    }
-
-    # SWITCH off ribbons
-    if(is.null(probs)) {
-      probs <- rep(0, 3)
-      if(missing(worms))
+    # PRESERVE worms and probs options
+    if (is.null(probs)) {
+      if (missing(worms))
         worms <- TRUE
-    } else if(length(probs) == 1) {
-      probs <- rep(probs, 3)
+        probs <- 0
     }
-  
-    # CHECK probs length is odd
-		if(is.integer(length(probs)/2))
-		  stop("quantile probs can only be a vector of odd length")
-    
-    # FIND center of probs
-    idx <- ceiling(length(probs)/2)
 
-    # GET max dimensions
+    # CHECK probs
+    if (!is.numeric(probs) || length(probs) == 0L ||
+      any(!is.finite(probs)) || any(probs < 0 | probs > 1) ||
+      length(probs) %% 2L == 0L || is.unsorted(probs, strictly = TRUE)) {
+      stop(
+        "`probs` must be NULL or a strictly increasing, odd-length ",
+        "numeric vector with values between 0 and 1.",
+        call. = FALSE
+      )
+    }
+
+    # GET overall dims
     mds <- apply(do.call(rbind, lapply(x, dim)), 2, max)
 
-    # USE year or date for x axis
-    xvar <- sym(ifelse(mds[4] == 1, "year", "date"))
-
-    # NO ITERS? PLOT central line
-    if(mds[6] == 1) {
-      p <- if(mds[3] == 1) {
-        ggplot(x, aes(x=!!xvar, y=data)) +
-          geom_line(na.rm=na.rm)
-      # by unit if available
-      } else {
-        ggplot(x, aes(x=!!xvar, y=data, fill=unit, colour=unit)) +
-          geom_line(na.rm=na.rm)
-      }
+    # SET for single or !single (facets)
+    if (single) {
+      p <- ggplot(x, aes(x = date, y = data,
+          colour = qname, fill = qname, group = qname)) +
+        theme_flr_palettes() +
+        theme(legend.title = element_blank())
+    # MULTIPLE units
+    } else if (mds[3] > 1L) {
+      p <- ggplot(x, aes(x = date, y = data, colour = unit, fill = unit))
+    # MULTIPLE iters
+    } else if (mds[6] > 1L) {
+      p <- ggplot(x, aes(x = date, y = data, fill = flpalette_colours(1)))
+    # SINGLE iter
     } else {
-  		p <- if(mds[3] == 1) {
-        ggplot(x, aes(x=!!xvar, y=data, fill=flpalette_colours(1))) +
-          geom_flquantiles(alpha=0.5,
-            probs=probs[seq(idx - 1, idx + 1)], na.rm=na.rm)
-        # by unit if available
-        } else {
-          ggplot(x, aes(x=!!xvar, y=data, fill=unit, colour=unit)) +
-            geom_flquantiles(alpha=0.5,
-              probs=probs[seq(idx - 1, idx + 1)], na.rm=na.rm)
+      p <- ggplot(x, aes(x = date, y = data))
+    }
+
+    # NO iters
+    if (mds[6] == 1L) {
+      p <- p + geom_line(na.rm = na.rm)
+    # WITH iters
+    } else {
+
+      # LINE
+      middle <- (length(probs) + 1L) / 2L
+      
+      # INTERVALS
+      n_intervals <- (length(probs) - 1L) / 2L
+
+      if (n_intervals > 0L) {
+        for (i in seq_len(n_intervals)) {
+          opacity <- if (i == n_intervals) 0.5 else 0.3
+          p <- p + geom_flquantiles(
+            probs = probs[c(i, length(probs) - i + 1L)],
+            alpha = opacity,
+            na.rm = na.rm
+          )
+        }
       }
+
+      p <- p + geom_flquantiles(probs = probs[middle], na.rm = na.rm)
     }
 
-    
-    # PLOT other ribbons, if any
-    if(length(probs) > 3 & mds[6] > 1) {
-      geoms <- lapply(seq((length(probs)-3)/2), function(x) {
-        geom_flquantiles(probs=probs[seq(idx - x - 1, idx + x + 1)],
-          alpha=0.3)
-      })
-      p <- p + geoms
+    # RETAIN missing-data markers
+    if (!single && mds[6] == 1L && !na.rm && anyNA(p$data$data)) {
+      p <- p + geom_point(
+        aes(y = 0),
+        data = subset(p$data, is.na(data)),
+        cex = 0.6,
+        colour = "darkgrey"
+      )
     }
-     
-    # SHOW NAs in x axis, only if no iters
-		if(mds[6] == 1 & na.rm == FALSE) {
-        if(any(is.na(p$data)))
-          p <- p + geom_point(aes(y=0), cex=0.6, colour='darkgrey',
-            data=subset(p$data, is.na(data)))
-    }
-    
-    # BUILD facet formula
-    ldi <- c("qname", names(x[[1]])[-c(2, 3, 4, 6)][mds[-c(2, 3, 4, 6)] > 1])
-    
-    if(length(ldi) == 1) {
-  			p <- p + facet_grid(as.formula(paste0(ldi, "~.")), scales="free", 
-	  			labeller=label_flqs(x))
-		}
-		else if (length(ldi) > 1) {
-			  p <- p + facet_grid(as.formula(paste0(ldi[1], "~", paste(ldi[-1],
-          collapse= "+"))), scales="free", labeller=label_flqs(x))
-		}
 
-    # PLOT worms, if any
+    # SET facets
+    if (!single) {
+
+      ldi <- c("qname", names(x[[1]])[-c(2, 3, 4, 6)][mds[-c(2, 3, 4, 6)] > 1])
+
+      if (length(ldi) == 1L) {
+        facets <- as.formula(paste0(ldi, "~."))
+      } else {
+        facets <- as.formula(paste0(ldi[1], "~", paste(ldi[-1], collapse = "+")))
+      }
+
+      p <- p + facet_grid(facets, scales = "free", labeller = label_flqs(x)) +
+        theme(legend.position = "none")
+    }
+
+    # PLOT worms, to be deprecated
     if (!is.null(worms) && !isFALSE(worms)) {
       .Deprecated(msg = paste("'worms' in plot() is deprecated,",
-      "add + geom_worms() to the plot instead"))
+        "add + geom_worms() to the plot instead"))
 
       p <- p + geom_worms(iter = if (isTRUE(worms)) NULL else worms)
     }
 
-    # ASSEMBLE plot 
-    p <- p + xlab("") + ylab("") + theme(legend.position="none") +
-      scale_y_continuous(labels=fl_labels())
+    # ADD labels and y scale
+    p <- p + xlab("") + ylab("") +
+      scale_y_continuous(labels = fl_labels())
 
-    return(fl_strips(p))
-  })
+    # DROP facet strips if single
+    if (!single)
+      p <- fl_strips(p)
+
+    p
+  }
+)
+
+
 # }}}
 
 # plot(FLQuants, FLPar) {{{
