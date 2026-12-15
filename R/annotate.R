@@ -48,60 +48,52 @@ utils::globalVariables("x")
 #' plot(fqs, probs = c(0.1, 0.25, 0.5, 0.75, 0.9)) +
 #'   annotation_flquantile_key(position = "topleft") 
 
-annotation_flquantile_key <- function(
-  position = "bottomright",
-  title = "",
-  labels = NULL,
-  text_size = 3,
-  key_colour = "grey50",
-  text_colour = "black",
-  height = 0.065
-) {
-valid_positions <- c(
-  "bottomright", "bottomleft",
-  "topright", "topleft"
-)
+annotation_flquantile_key <- function(position = "bottomright",
+  title = "", labels = NULL, text_size = 3, key_colour = "grey50",
+  text_colour = "black", height = 0.065) {
+    
+  valid_positions <- c(
+    "bottomright", "bottomleft",
+    "topright", "topleft"
+    )
 
-if (length(position) != 1L || !position %in% valid_positions) {
-  stop(
-    "position must be one of: ",
-    paste(valid_positions, collapse = ", "),
-    call. = FALSE
-  )
-}
+  if (length(position) != 1L || !position %in% valid_positions) {
+    stop("position must be one of: ",
+      paste(valid_positions, collapse = ", "), call. = FALSE)
+  }
 
-if (!is.numeric(text_size) ||
-  length(text_size) != 1L ||
-  !is.finite(text_size) ||
-  text_size <= 0) {
-    stop("`text_size` must be a single positive finite number.")
-}
-
-if (!is.numeric(height) ||
-  length(height) != 1L ||
-  !is.finite(height) ||
-  height <= 0) {
-    stop("`height` must be a single positive finite number.")
-}
-
-if (!is.null(labels) &&
-  (!is.character(labels) ||
-  anyNA(labels) ||
-  any(!nzchar(trimws(labels))))) {
-    stop("`labels` must be NULL or a character vector of non-empty labels.")
-}
-
-structure(
-  list(
-    position = position,
-    title = title,
-    labels = labels,
-    text_size = text_size,
-    key_colour = key_colour,
-    text_colour = text_colour,
-    height = height
-  ),
-  class = "flquantile_key"
+  if (!is.numeric(text_size) ||
+    length(text_size) != 1L ||
+    !is.finite(text_size) ||
+    text_size <= 0) {
+      stop("`text_size` must be a single positive finite number.")
+  }
+  
+  if (!is.numeric(height) ||
+    length(height) != 1L ||
+    !is.finite(height) ||
+    height <= 0) {
+      stop("`height` must be a single positive finite number.")
+  }
+  
+  if (!is.null(labels) &&
+    (!is.character(labels) ||
+    anyNA(labels) ||
+    any(!nzchar(trimws(labels))))) {
+      stop("`labels` must be NULL or a character vector of non-empty labels.")
+  }
+  
+  structure(
+    list(
+      position = position,
+      title = title,
+      labels = labels,
+      text_size = text_size,
+      key_colour = key_colour,
+      text_colour = text_colour,
+      height = height
+    ),
+    class = "flquantile_key"
 )
 }
 # }}}
@@ -157,6 +149,7 @@ structure(
 
 .flquantile_key_grob <- function(
   labels,
+  line_label="Median",
   alpha,
   title = "Intervals:",
   position = "bottomright",
@@ -230,14 +223,15 @@ structure(
     x1 = current_x + median_width,
     y0 = grid::unit(0.5, "npc"),
     y1 = grid::unit(0.5, "npc"),
-    gp = grid::gpar(col = text_colour, lwd = 1)
+    gp = grid::gpar(col = text_colour, lwd = 2)
   )
 
   grobs[[length(grobs) + 1L]] <- median_grob
   current_x <- current_x + median_width + key_spacing
 
+
   median_label <- grid::textGrob(
-    "Median",
+    line_label,
     x = current_x,
     y = grid::unit(0.5, "npc"),
     just = c("left", "centre"),
@@ -287,6 +281,7 @@ draw_panel = function(
     panel_params,
     coord,
     labels,
+    line_label,
     alpha,
     title,
     position,
@@ -311,6 +306,7 @@ draw_panel = function(
 
   .flquantile_key_grob(
     labels = labels,
+    line_label = line_label,
     alpha = alpha,
     title = title,
     position = position,
@@ -337,15 +333,20 @@ ggplot_add.flquantile_key <- function(object, plot, object_name, ...) {
   coverage <- 100 * intervals$coverage
 
   labels <- object$labels
+  line_label <- "Median"
+
   if (is.null(labels)) {
     labels <- paste0(round(coverage), "%")
-  }
-
-  if (length(labels) != length(alpha)) {
-    stop(
-      "`labels` must have one entry for each interval.",
-      call. = FALSE
-    )
+  } else {
+    if (!length(labels) %in% c(n, n + 1L)) {
+      stop("`labels` must have one entry per interval, ",
+        "optionally followed by a line label.", call. = FALSE)
+    }
+    
+    if (length(labels) == n + 1L) {
+      line_label <- labels[n + 1L]
+      labels <- labels[seq_len(n)]
+    }
   }
 
   # Build the existing plot to identify the corner panel and obtain
@@ -439,6 +440,7 @@ valid_data <- lapply(built$data[is_fan], function(d) {
     show.legend = FALSE,
     params = list(
       labels = labels,
+      line_label = line_label,
       alpha = alpha,
       title = object$title,
       position = object$position,
