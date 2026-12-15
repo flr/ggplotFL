@@ -77,7 +77,7 @@ globalVariables(c("density", "level", "linetype", "Rec", "RecHat",
 #'   geom_flquantiles(probs=c(0.99), linetype=3, colour="red", alpha=0.1)
 
 setMethod("plot", signature(x="FLQuant", y="missing"),
-function(x, probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE, ...) {
+  function(x, probs = getOption("ggplotFL.probs"), na.rm=FALSE, ...) {
 
   # GET base plot from plot(FLQuants)
   p <- plot(FLQuants(x), probs=probs, na.rm=na.rm, ...) +
@@ -117,7 +117,7 @@ function(x, probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE, ...) {
 #'   theme(legend.position="bottom")
 
 setMethod("plot", signature(x="FLQuant", y="FLQuant"),
-function(x, y, ..., probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE, 
+function(x, y, ..., probs = getOption("ggplotFL.probs"), na.rm=FALSE, 
   worms=iter, iter=NULL, names=NULL) {
 
   # ASSEMBLE FLQuants
@@ -143,7 +143,7 @@ function(x, y, ..., probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE,
 #'  plot(FLQuants(SSB=ssb(ple4), rec=rec(ple4)), probs = NULL)
 
 setMethod("plot", signature(x="FLQuants", y="missing"),
-	function(x, probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=FALSE, worms=iter,
+	function(x, probs = getOption("ggplotFL.probs"), na.rm=FALSE, worms=iter,
     iter=NULL, single=FALSE) {
 
     # SINGLE panel, all FLQuants overlaid
@@ -572,7 +572,7 @@ setMethod("plot", signature(x="FLStock", y="missing"),
 
 setMethod("plot", signature(x="FLStock", y="FLStock"),
 	function(x, y, metrics=list(Rec=rec, SSB=ssb, Catch=catch, F=fbar),
-    probs=c(0.05, 0.25, 0.50, 0.75, 0.95), na.rm=TRUE, iter=NULL, ...) {
+    probs = getOption("ggplotFL.probs"), na.rm=TRUE, iter=NULL, ...) {
 
     args <- list(...)
 
@@ -648,7 +648,7 @@ setMethod("plot", signature(x="FLStocks", y="missing"),
 	function(x, metrics=list(Rec=function(x) unitSums(rec(x)),
     SB=function(x) unitSums(ssb(x)), C=function(x) unitSums(catch(x)), 
     F=function(x) unitMeans(fbar(x))),
-    probs=c(0.05, 0.25, 0.50, 0.75, 0.95), alpha=c(0.10, 0.40), worms=iter,
+    probs = getOption("ggplotFL.probs"), alpha=c(0.10, 0.40), worms=iter,
     iter=NULL, ...) {
 	
 		# EXTRACT slots by stock
@@ -1018,7 +1018,7 @@ setMethod("plot", signature(x="FLIndices", y="missing"),
 #' names(p$facet$params$rows)
 #' head(p$data, 3)
 
-plotListFLQuants <- function(x, probs=c(0.05, 0.25, 0.50, 0.75, 0.95),
+plotListFLQuants <- function(x,  probs=c(0.05, 0.25, 0.50, 0.75, 0.95),
   alpha=c(0.10, 0.40), worms=iter, iter=NULL, fages=NULL, na.rm=FALSE) {
 	
 	# CHECK names not repeated or missing
