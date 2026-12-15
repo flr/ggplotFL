@@ -17,8 +17,7 @@ importFrom("stats",
   "reshape")
 
 importFrom("utils",
-  "data",
-  "head")
+  "data")
 
 importFrom("rlang",
   ".data",
