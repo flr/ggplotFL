@@ -43,44 +43,66 @@ utils::globalVariables("x")
 #'   with `+`.
 #'
 #' @examples
+#' data(ple4)
 #' fqs <- rlnorm(250, log(catch(ple4)), 0.9)
 #' plot(fqs, probs = c(0.1, 0.25, 0.5, 0.75, 0.9)) +
 #'   annotation_flquantile_key(position = "topleft") 
 
 annotation_flquantile_key <- function(
-    position = "bottomright",
-    title = "Intervals:",
-    labels = NULL,
-    text_size = 3,
-    key_colour = "grey50",
-    text_colour = "black",
-    height = 0.065
+  position = "bottomright",
+  title = "",
+  labels = NULL,
+  text_size = 3,
+  key_colour = "grey50",
+  text_colour = "black",
+  height = 0.065
 ) {
-  valid_positions <- c(
-    "bottomright", "bottomleft",
-    "topright", "topleft"
-  )
+valid_positions <- c(
+  "bottomright", "bottomleft",
+  "topright", "topleft"
+)
 
-  if (length(position) != 1L || !position %in% valid_positions) {
-    stop(
-      "position must be one of: ",
-      paste(valid_positions, collapse = ", "),
-      call. = FALSE
-    )
-  }
-
-  structure(
-    list(
-      position = position,
-      title = title,
-      labels = labels,
-      text_size = text_size,
-      key_colour = key_colour,
-      text_colour = text_colour,
-      height = height
-    ),
-    class = "flquantile_key"
+if (length(position) != 1L || !position %in% valid_positions) {
+  stop(
+    "position must be one of: ",
+    paste(valid_positions, collapse = ", "),
+    call. = FALSE
   )
+}
+
+if (!is.numeric(text_size) ||
+  length(text_size) != 1L ||
+  !is.finite(text_size) ||
+  text_size <= 0) {
+    stop("`text_size` must be a single positive finite number.")
+}
+
+if (!is.numeric(height) ||
+  length(height) != 1L ||
+  !is.finite(height) ||
+  height <= 0) {
+    stop("`height` must be a single positive finite number.")
+}
+
+if (!is.null(labels) &&
+  (!is.character(labels) ||
+  anyNA(labels) ||
+  any(!nzchar(trimws(labels))))) {
+    stop("`labels` must be NULL or a character vector of non-empty labels.")
+}
+
+structure(
+  list(
+    position = position,
+    title = title,
+    labels = labels,
+    text_size = text_size,
+    key_colour = key_colour,
+    text_colour = text_colour,
+    height = height
+  ),
+  class = "flquantile_key"
+)
 }
 # }}}
 
@@ -104,6 +126,20 @@ annotation_flquantile_key <- function(
       stop("Each ribbon needs `probs` and one constant `alpha`.",
            call. = FALSE)
     }
+
+    if (!is.numeric(probs) ||
+      any(!is.finite(probs)) ||
+      any(probs < 0 | probs > 1)) {
+        stop("Ribbon `probs` must contain at least two finite values in [0, 1].")
+    }
+
+    if (!is.numeric(alpha) ||
+      length(alpha) != 1L ||
+      !is.finite(alpha) ||
+      alpha < 0 ||
+      alpha > 1) {
+        stop("Ribbon `alpha` must be a single finite number in [0, 1].")
+    } 
 
     data.frame(lower = min(probs), upper = max(probs), alpha = alpha)
   })
@@ -291,7 +327,7 @@ draw_panel = function(
 
 # ggplot_add.flquantile_key {{{
 
-ggplot_add.flquantile_key <- function(object, plot, object_name) {
+ggplot_add.flquantile_key <- function(object, plot, object_name, ...) {
   
   intervals <- .flquantile_get_intervals(plot)
   n <- nrow(intervals)
@@ -420,5 +456,3 @@ valid_data <- lapply(built$data[is_fan], function(d) {
 }
 
 # }}}
-
-
