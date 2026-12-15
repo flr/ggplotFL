@@ -20,8 +20,8 @@ annotation_flquantile_key(
 
 \item{title}{Text shown before the swatches.}
 
-\item{labels}{Labels for the intervals, ordered widest to narrowest. If
-`NULL`, rounded percentage coverages are computed from `probs`.}
+\item{labels}{Labels for the intervals, ordered widest to narrowest, and line. If
+`NULL`, rounded percentage coverages are computed from `probs` and line set to 'Median'.}
 
 \item{text_size}{Text size, in the units of [ggplot2::geom_text()] (mm).}
 
@@ -38,7 +38,7 @@ An object of class `flquantile_key`, to be added to a ggplot
 }
 \description{
 Draws a compact, one-line key inside a corner panel, showing a shaded
-swatch for each ribbon interval and a line labelled "Median".
+swatch for each ribbon interval and a line, labelled "Median" by default.
 }
 \details{
 * Intervals are drawn with [geom_flquantiles()], each with a single

@@ -14,7 +14,7 @@ utils::globalVariables("x")
 #' Add an interval key to a quantile ribbon plot
 #'
 #' Draws a compact, one-line key inside a corner panel, showing a shaded
-#' swatch for each ribbon interval and a line labelled "Median".
+#' swatch for each ribbon interval and a line, labelled "Median" by default.
 #'
 #' @details
 #' * Intervals are drawn with [geom_flquantiles()], each with a single
@@ -31,8 +31,8 @@ utils::globalVariables("x")
 #' @param position Corner for the key: `"bottomright"` (default),
 #'   `"bottomleft"`, `"topright"` or `"topleft"`.
 #' @param title Text shown before the swatches.
-#' @param labels Labels for the intervals, ordered widest to narrowest. If
-#'   `NULL`, rounded percentage coverages are computed from `probs`.
+#' @param labels Labels for the intervals, ordered widest to narrowest, and line. If
+#'   `NULL`, rounded percentage coverages are computed from `probs` and line set to 'Median'.
 #' @param text_size Text size, in the units of [ggplot2::geom_text()] (mm).
 #' @param key_colour Fill colour of the swatches, shaded using the ribbon
 #'   alpha values.

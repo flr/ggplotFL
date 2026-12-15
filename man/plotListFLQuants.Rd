@@ -18,8 +18,8 @@ plotListFLQuants(
 \item{x}{A named list, one element per stock. Each element is an
 [FLQuants()] object with the same names, as returned by `metrics()`.}
 
-\item{probs}{Quantiles to plot. Must have length 1, 3 or 5, defaults to
-`c(0.05, 0.25, 0.50, 0.75, 0.95)`.}
+\item{probs}{Quantiles to plot. Must have length 1, 3 or 5, defaults to the
+value stored in `getOption("ggplotFL.probs")`, `c(0.05, 0.25, 0.50, 0.75, 0.95)`.}
 
 \item{alpha}{Transparency of the outer and inner ribbons, defaults to
 `c(0.10, 0.40)`.}

@@ -29,13 +29,13 @@
 \alias{plot,FLIndices,missing-method}
 \title{ggplot versions of FLR class plot() methods}
 \usage{
-\S4method{plot}{FLQuant,missing}(x, probs = c(0.05, 0.25, 0.5, 0.75, 0.95), na.rm = FALSE, ...)
+\S4method{plot}{FLQuant,missing}(x, probs = getOption("ggplotFL.probs"), na.rm = FALSE, ...)
 
 \S4method{plot}{FLQuant,FLQuant}(
   x,
   y,
   ...,
-  probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
+  probs = getOption("ggplotFL.probs"),
   na.rm = FALSE,
   worms = iter,
   iter = NULL,
@@ -44,7 +44,7 @@
 
 \S4method{plot}{FLQuants,missing}(
   x,
-  probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
+  probs = getOption("ggplotFL.probs"),
   na.rm = FALSE,
   worms = iter,
   iter = NULL,
@@ -74,7 +74,7 @@
   x,
   y,
   metrics = list(Rec = rec, SSB = ssb, Catch = catch, F = fbar),
-  probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
+  probs = getOption("ggplotFL.probs"),
   na.rm = TRUE,
   iter = NULL,
   ...
@@ -88,7 +88,7 @@
   x,
   metrics = list(Rec = function(x) unitSums(rec(x)), SB = function(x) unitSums(ssb(x)), C
     = function(x) unitSums(catch(x)), F = function(x) unitMeans(fbar(x))),
-  probs = c(0.05, 0.25, 0.5, 0.75, 0.95),
+  probs = getOption("ggplotFL.probs"),
   alpha = c(0.1, 0.4),
   worms = iter,
   iter = NULL,
@@ -122,7 +122,8 @@
 \arguments{
 \item{x}{FLR object to plot}
 
-\item{probs}{Quantiles to calculate along the iter dimension. A vector of length 5, for the lower outer, lower inner, central, upper inner and upper outer quantiles. Defaults to c(0.05, 0.25, 0.50, 0.75, 0.95).}
+\item{probs}{Quantiles to plot. Must have length 1, 3 or 5, defaults to the
+value stored in `getOption("ggplotFL.probs")`, `c(0.05, 0.25, 0.50, 0.75, 0.95)`.}
 
 \item{na.rm}{Should NAs be deleted in quantile calculations?, defaults to TRUE.}
 
@@ -172,6 +173,9 @@ the `iter` dimension, the default plots show the quantiles of the distribution
 and the *y* axis is mapped to the middle quantile, by default `50%`. See the
 examples below on how to refer to these variables when adding elements to the
 plot.
+
+The default value for 'probs' is set as a package option, `getOption("ggplotFL.probs")`.
+This can be changed for a full session by setting the option to a different value, e.g. `options(ggplotFL.probs=c(0.10, 0.25, 0.50, 0.75, 0.90))` so that 80% and 50% intervals are plotted .
 }
 \examples{
 
@@ -183,8 +187,8 @@ plot.
  flq <- rnorm(100, catch(ple4), 60000)
  plot(flq)
 
- # Specify quantiles, default is c(0.05, 0.25, 0.50, 0.75, 0.95)
- plot(flq, probs=c(0.05, 0.25, 0.50, 0.75, 0.95))
+ # Specify quantiles, default is c(0.05, 0.25, 0.50, 0.75, 0.95), as in getOption("ggplotFL.probs")
+ plot(flq, probs=c(0.10, 0.25, 0.50, 0.75, 0.90))
 
  # Adding extra elements to an FLQuant plot, with seasons
  flq <- FLQuant(runif(200), dim=c(1,15,1,4))

@@ -29,10 +29,14 @@ globalVariables(c("density", "level", "linetype", "Rec", "RecHat",
 #' examples below on how to refer to these variables when adding elements to the
 #' plot.
 #'
+#' The default value for 'probs' is set as a package option, `getOption("ggplotFL.probs")`.
+#' This can be changed for a full session by setting the option to a different value, e.g. `options(ggplotFL.probs=c(0.10, 0.25, 0.50, 0.75, 0.90))` so that 80% and 50% intervals are plotted .
+#'
 #' @param x FLR object to plot
 #' @param y FLR object to plot
 #' @param na.rm Should NAs be deleted in quantile calculations?, defaults to TRUE.
-#' @param probs Quantiles to be plotted if object has iters, defaults to c(0.05, 0.25, 0.50, 0.75, 0.95).
+#' @param probs Quantiles to plot. Must have length 1, 3 or 5, defaults to the
+#'    value stored in `getOption("ggplotFL.probs")`, `c(0.05, 0.25, 0.50, 0.75, 0.95)`.
 #' @param ... Other arguments to be passed to the corresponding ggplot call.
 #' @param metrics FlQuants computed from complex objects (e.g. FLStock)
 #' @param iter Individual iterations to show as worm plots over the quantiles, to be deprecated.
@@ -56,8 +60,8 @@ globalVariables(c("density", "level", "linetype", "Rec", "RecHat",
 #'  flq <- rnorm(100, catch(ple4), 60000)
 #'  plot(flq)
 #'
-#'  # Specify quantiles, default is c(0.05, 0.25, 0.50, 0.75, 0.95)
-#'  plot(flq, probs=c(0.05, 0.25, 0.50, 0.75, 0.95))
+#'  # Specify quantiles, default is c(0.05, 0.25, 0.50, 0.75, 0.95), as in getOption("ggplotFL.probs")
+#'  plot(flq, probs=c(0.10, 0.25, 0.50, 0.75, 0.90))
 #'
 #'  # Adding extra elements to an FLQuant plot, with seasons
 #'  flq <- FLQuant(runif(200), dim=c(1,15,1,4))
@@ -631,7 +635,8 @@ setMethod("plot", signature(x="FLStock", y="FLQuants"),
 #' @aliases plot,FLStocks,missing-method
 #' @rdname plot
 #' @param metrics function returning an FLQuants for each FLStock
-#' @param probs Quantiles to calculate along the iter dimension. A vector of length 5, for the lower outer, lower inner, central, upper inner and upper outer quantiles. Defaults to c(0.05, 0.25, 0.50, 0.75, 0.95).
+#' @param probs Quantiles to plot. Must have length 1, 3 or 5, defaults to the
+#'    value stored in `getOption("ggplotFL.probs")`, `c(0.05, 0.25, 0.50, 0.75, 0.95)`.
 #' @param alpha alpha values for the quantile ribbons, defaults to 0.10 and 0.40.
 #' @examples
 #' # plot for FLStocks
@@ -988,8 +993,8 @@ setMethod("plot", signature(x="FLIndices", y="missing"),
 #'
 #' @param x A named list, one element per stock. Each element is an
 #'   [FLQuants()] object with the same names, as returned by `metrics()`.
-#' @param probs Quantiles to plot. Must have length 1, 3 or 5, defaults to
-#'   `c(0.05, 0.25, 0.50, 0.75, 0.95)`.
+#' @param probs Quantiles to plot. Must have length 1, 3 or 5, defaults to the
+#'    value stored in `getOption("ggplotFL.probs")`, `c(0.05, 0.25, 0.50, 0.75, 0.95)`.
 #' @param alpha Transparency of the outer and inner ribbons, defaults to
 #'   `c(0.10, 0.40)`.
 #' @param worms Iterations to draw as lines over the quantiles. Defaults to
