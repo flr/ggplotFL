@@ -46,10 +46,11 @@ importFrom("scales",
   "comma")
 
 exportMethods(
-  "%+%",
   "ggplot",
   "cohcorrplot",
-  "plot")
+  "plot",
+  "plotLengths",
+  "plotRunstest")
 
 export(
   "annotation_flquantile_key",
@@ -67,9 +68,7 @@ export(
   "modlabel",
   "phasePlot",
   "plotKobe",
-  "plotLengths",
   "plotListFLQuants",
-  "plotRunstest",
   "plotXval",
   "pubpng",
   "scale_colour_flr",

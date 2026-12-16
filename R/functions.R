@@ -86,10 +86,11 @@ fl_labels <- function() {
 
 #' A ggplot2 labeller for FLQuants
 #'
-#' Plots of \code{\link{FLQuants}} objects use by default \code{\link{facet_grid}}
-#' to separate the different elements. This function generates facet labels that
-#' have both the element name and the units of measurement of each, as stored
-#' in the 'units' slot of each \code{\link{FLQuant}}.
+#' Plots of \code{\link[FLCore]{FLQuants}} objects use by default
+#' \code{\link[ggplot2]{facet_grid}} to separate the different elements. This 
+#' function generates facet labels that have both the element name and the units
+#' of measurement of each, as stored in the 'units' slot of each
+#' \code{\link[FLCore]{FLQuant}}.
 #'
 #' Certain *units* are dropped from the label, as being uninformative: "NA", "NC",
 #' "m", "z", and "prop". This can be selected with the *drop* argument.

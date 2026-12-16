@@ -279,5 +279,5 @@ plot(pls, metrics=list(SSB=ssb, F=fbar)) +
    geom_smooth(formula=y ~ x, se=FALSE, method="loess", linewidth=0.2)
 }
 \seealso{
-\code{\link{ISOdate}} \code{\link{ggplot}}
+\code{\link{ISOdate}} \code{\link[ggplot2]{ggplot}}
 }

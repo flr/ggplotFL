@@ -47,7 +47,7 @@ globalVariables(c("density", "level", "linetype", "Rec", "RecHat",
 #' @param names Currently unused by plot(FLPar); kept for compatibility.
 #'
 #' @aliases plot,FLQuant,missing-method
-#' @seealso \code{\link{ISOdate}} \code{\link{ggplot}} 
+#' @seealso \code{\link{ISOdate}} \code{\link[ggplot2]{ggplot}} 
 #' @docType methods
 #' @rdname plot
 #' @examples
