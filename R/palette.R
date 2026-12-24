@@ -147,3 +147,59 @@ theme_flr_palettes <- function() {
   )
 }
 # }}}
+
+# scale_colo(u)r_unit {{{
+
+#' Colour scale for the unit dimension of FLR plots
+#'
+#' Colours lines by the levels of the \code{unit} dimension. Quantities
+#' without units (level \code{"unique"}) are drawn in a single colour
+#' and left out of the legend. Replaces any existing colour scale.
+#'
+#' @param values Named vector of colours, one for each unit. Defaults to
+#'   \code{flpalette_colours()}.
+#' @param other Colour for \code{"unique"} lines.
+#' @param breaks Units to show in the legend. Defaults to all except
+#'   \code{"unique"}. Does not remove any lines from the plot.
+#' @param name Legend title. \code{NULL} for none.
+#'
+#' @return An object to be added to a \code{ggplot} with \code{+}. The plot
+#'   data must have a \code{unit} column mapped to colour.
+#'
+#' @examples
+#' data(ple4)
+#' # Plot `ple4` with catches()
+#' p <- plot(ple4, metrics = list(R = rec, SSB = ssb, C = catches, F = fbar))
+#' # Add a colour scale for the unit dimension
+#' p + scale_colour_unit() +
+#'   ggplot2::theme(legend.position = "bottom")
+#' p + scale_color_unit(other = "grey30") +
+#'   ggplot2::theme(legend.position = "bottom")
+#' # Applies on panels with mutiple units
+#' data(ple4sex)
+#' plot(ple4sex) + scale_colour_unit() +
+#'   ggplot2::theme(legend.position = "bottom")
+
+scale_colour_unit <- function(values = NULL, other = "black",
+    breaks = NULL, name = NULL) {
+  structure(list(values = values, other = other, breaks = breaks,
+    name = name), class = "scale_colour_unit")
+}
+
+#' @rdname scale_colour_unit
+scale_color_unit <- scale_colour_unit
+
+ggplot_add.scale_colour_unit <- function(object, plot, ...) {
+  u <- setdiff(unique(as.character(plot$data$unit)), "unique")
+  values <- object$values
+  if (is.null(values)) {
+    values <- flpalette_colours(length(u))
+    names(values) <- u
+  }
+  stopifnot(all(u %in% names(values)))
+  breaks <- object$breaks
+  if (is.null(breaks)) breaks <- u
+  plot + scale_colour_manual(values = c(values, unique = object$other),
+    breaks = breaks, name = object$name)
+}
+# }}}

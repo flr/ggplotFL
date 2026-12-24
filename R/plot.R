@@ -506,15 +506,18 @@ setMethod("plot", signature(x="FLPar", y="missing"),
 #' @rdname plot
 #' @examples
 #' # plot of an FLStock
-#'  data(ple4)
-#'  plot(ple4)
+#' data(ple4)
+#' plot(ple4)
+#' # Set your own metrics
+#' plot(ple4, metrics=list(R=rec, SSB=ssb, C=catches, F=fbar)) +
+#' theme(legend.position='bottom')
 
 setMethod("plot", signature(x="FLStock", y="missing"),
 	function(x, metrics=list(Rec=rec, SSB=ssb, Catch=catch, F=fbar), na.rm=TRUE,
     ...) {
 
     # PLOT unfitted
-    if(all(is.na(harvest(x))) & missing(metrics))
+    if(all(is.na(harvest(x))) && missing(metrics))
       metrics <- list(Catch=catch, Landings=landings, Discards=discards)
     
     metrics <- metrics(x, metrics=metrics)

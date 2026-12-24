@@ -241,8 +241,11 @@ plot(fqp, fqs)
 par <- FLPar(alpha=rnorm(200, 0.6, 0.2), beta=rlnorm(200, 0.8, 0.3))
 plot(par)
 # plot of an FLStock
- data(ple4)
- plot(ple4)
+data(ple4)
+plot(ple4)
+# Set your own metrics
+plot(ple4, metrics=list(R=rec, SSB=ssb, C=catches, F=fbar)) +
+theme(legend.position='bottom')
 # plot for FLStock, FLPar
 data(ple4)
 rps <- FLPar(F=0.14, Catch=1.29e5, Rec=9.38e5, SSB=1.8e5)

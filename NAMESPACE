@@ -72,6 +72,8 @@ export(
   "plotXval",
   "pubpng",
   "scale_colour_flr",
+  "scale_color_unit",
+  "scale_colour_unit",
   "scale_fill_flr",
   "scale_linetype_flr",
   "stat_flquantiles",
@@ -80,3 +82,4 @@ export(
 S3method("-", gg)
 S3method(ggplot2::ggplot_add,flworms)
 S3method(ggplot2::ggplot_add,flquantile_key)
+S3method(ggplot2::ggplot_add,scale_colour_unit)
